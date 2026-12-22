@@ -1,0 +1,35 @@
+name: Fejl
+description: Noget virker ikke, som det skal
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Brug opdigtede data, og fjern private oplysninger fra billeder og logs.
+        [Sikkerhedsproblemer rapporteres privat](https://github.com/ai-alliancen-org/ai-harness/blob/main/SECURITY.md).
+  - type: textarea
+    id: forloeb
+    attributes:
+      label: Hvad skete der?
+      description: Skriv, hvad du forsøgte, hvad du forventede, og hvordan fejlen kan gentages.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Står i appen under Indstillinger, Hjælp og feedback. Skriv main, hvis du kører fra kildekoden.
+      placeholder: 0.7.0-beta.4
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Styresystem
+      options:
+        - macOS med Apple-chip
+        - macOS med Intel
+        - Windows
+        - Linux
+    validations:
+      required: true

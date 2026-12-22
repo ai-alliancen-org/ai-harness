@@ -87,7 +87,7 @@ Når du har en Aura-installation, kan du vælge **Prøv et eksempel** ved opstar
 
 ### Start fra kildekoden
 
-Kræver adgang til repositoryet, Git, Node.js 22.12 eller nyere og npm.
+Kræver Git, Node.js 22.12 eller nyere og npm.
 
 ```bash
 git clone https://github.com/ai-alliancen-org/ai-harness.git
@@ -116,6 +116,7 @@ Appen har endnu ikke fælles organisationslogin, en isoleret sandbox for hele ag
 | Mappe | Indhold |
 |---|---|
 | `desktop/` | Aura-appen, agentadapteren og lokale prøver. |
+| `cli/` | Aura i terminalen. |
 | `profiles/` | Grundregler, skills og kataloget over kodeværktøjer. |
 | `site/` | Webguiden og pakker til de understøttede værktøjer. |
 | `scripts/` | Installation og bygning af instruktionspakker. |

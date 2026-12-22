@@ -6,17 +6,17 @@ Kontaktperson for betaen er **Parthee Vijayamohan**, [pavi@kalundborg.dk](mailto
 
 ## Fejl, forslag og erfaringer
 
-[Opret en issue](https://github.com/ai-alliancen-org/ai-harness/issues) med det, du forsøgte, hvad du forventede, og hvad der skete. Oplys version, operativsystem og nødvendige trin. Brug opdigtede data, og fjern private oplysninger fra skærmbilleder og logs.
+[Opret en issue](https://github.com/ai-alliancen-org/ai-harness/issues/new/choose) med det, du forsøgte, hvad du forventede, og hvad der skete. Oplys version, operativsystem og nødvendige trin. Brug opdigtede data, og fjern private oplysninger fra skærmbilleder og logs.
 
 Sikkerhedsproblemer skal [rapporteres privat](SECURITY.md), ikke i en offentlig issue. Del aldrig borgeroplysninger, API-nøgler, adgangskoder, privat korrespondance eller fortroligt materiale fra samarbejdspartnere.
 
 ## Ændringer i kode og indhold
 
 1. Beskriv behovet i en issue, før du begynder på en større ændring eller ny integration. En konkret rettelse kan sendes direkte som en pull request.
-2. Arbejd i din egen fork og branch. Hold ændringen samlet om ét behov, og bevar eksisterende projekters filer og indstillinger.
+2. Arbejd i din egen fork, i en ny branch fra den nyeste `main`. Hold ændringen samlet om ét behov, og bevar eksisterende projekters filer og indstillinger.
 3. Skriv brugerflade, vejledninger og beskrivelser på almindeligt dansk. Se [sprogvejledningen](docs/sprog.md) og appens [designprincipper](desktop/DESIGN.md).
 4. Afprøv det berørte forløb. Beskriv separat, hvad der er skrevet, enhedstestet, kørt mod rigtige filer eller tjenester og observeret med brugere. Simulerede svar skal fremgå som simulerede. Manglende Windows- eller Mac-afprøvning skal stå tydeligt.
-5. Åbn en pull request med problemet, ændringen og din afprøvning. Knyt den til den relevante issue, og nævn nye afhængigheder eller ændrede rettigheder. Et bidrag flettes først efter en vedligeholders gennemgang.
+5. Åbn en pull request til `main` med problemet, ændringen og din afprøvning. Knyt den til den relevante issue, og nævn nye afhængigheder eller ændrede rettigheder. Et bidrag flettes først efter en vedligeholders gennemgang.
 
 AI må gerne hjælpe med bidraget. Den, der indsender, skal selv gennemgå koden og kunne forklare dens funktion, rettigheder og begrænsninger. En models påstand om, at en test består, er ikke testdokumentation.
 
@@ -28,11 +28,29 @@ AI må gerne hjælpe med bidraget. Den, der indsender, skal selv gennemgå koden
 
 En integration skal have en ansvarlig kontakt, licens, kendte versioner og en reproducerbar afprøvning af både korrekt funktion og relevante fejl. Den må ikke aktivere sig selv, skifte til en betalt udbyder eller udvide brugerens rettigheder ubemærket. Tilgængelighed i kataloget er ikke en kommunal godkendelse.
 
-## Lokal afprøvning
+## Opsætning og lokal afprøvning
 
-Appens afhængigheder og de lokale testkommandoer står i [desktop/README.md](desktop/README.md). Webguiden bygges med `node scripts/build-packages.cjs`; Pages-samlingen beskrives i [docs/website.md](docs/website.md).
+Du skal bruge Git, npm og Node.js 22.12 eller nyere. Lav en fork på GitHub, og hent den med dit brugernavn i adressen:
 
-GitHub Actions kører kun manuelt. Start eller genstart ikke workflows uden aftale med vedligeholderen om den konkrete kørsel. Et push, en pull request eller en release skal ikke starte CI/CD. Lokale resultater og deres begrænsninger vedlægges bidraget.
+```bash
+git clone https://github.com/DIT-BRUGERNAVN/ai-harness.git
+cd ai-harness/desktop
+npm ci
+npm run runtime:prepare
+npm start
+```
+
+Første start henter også Electron. Kør prøverne for det, du har ændret, før du åbner en pull request. De åbner ikke appen og bruger ingen AI-konto.
+
+| Du har ændret | Kør |
+|---|---|
+| Appen | `npm test` i `desktop/` |
+| Terminalen eller `desktop/core/` | `npm ci --ignore-scripts` og derefter `npm run test:cli` i projektets rod |
+| Grundregler, skills eller webguiden | `node scripts/build-packages.cjs` i projektets rod, se [docs/website.md](docs/website.md) |
+
+[desktop/README.md](desktop/README.md#afprøvning) viser også de prøver, der åbner appen. Kør dem, der dækker det forløb, du har ændret.
+
+Bygge- og udgivelsesworkflows i GitHub Actions startes kun manuelt. Start eller genstart dem ikke uden aftale med vedligeholderen om den konkrete kørsel. Et push, en pull request eller en release skal ikke starte en bygning eller udgivelse. CodeQL kontrollerer automatisk pull requests fra repositoryets egne branches, men ikke fra forks. Vedlæg derfor dine lokale resultater og deres begrænsninger.
 
 ## Licens
 

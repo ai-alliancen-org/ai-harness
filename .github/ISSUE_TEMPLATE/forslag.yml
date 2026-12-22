@@ -1,0 +1,16 @@
+name: Forslag eller erfaring
+description: Et behov, en idé eller noget, du har oplevet under afprøvning
+labels: [enhancement]
+body:
+  - type: textarea
+    id: behov
+    attributes:
+      label: Hvad har du brug for?
+      description: Beskriv opgaven, og hvem der står med den. Brug opdigtede data.
+    validations:
+      required: true
+  - type: textarea
+    id: loesning
+    attributes:
+      label: Hvordan kunne det løses?
+      description: Valgfrit. Skriv også, om du selv vil lave ændringen.

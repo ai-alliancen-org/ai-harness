@@ -1,10 +1,10 @@
-# Aura · desktop, POC 2
+# Aura · desktop
 
 Dansk desktop-app med lokale arbejdsområder, kodeagent, modelvalg, skills, genbrugelige designpakker og forhåndsvisning. OpenCode er den første agentadapter; versionen står i `runtime-lock.json`. Modellen kan køre på egen maskine, egen server eller hos en ekstern udbyder; projektfiler og agentprocessen kører fortsat lokalt.
 
 Invitation, installationskontrol og observationsopgaver er samlet i [testforløbet](../docs/testforloeb.md). [Aktuel teststatus](../docs/teststatus.md) skelner mellem automatiske prøver, rigtige modeller og kontrol af installationspakker.
 
-Arbejdet mod 0.6 og den særskilte lokale verifikation står i [afprøvning af 0.6](../docs/afproevning-0.6.md). Det er ikke en offentliggjort version; installationspakkernes gældende status står fortsat i teststatus.
+Vil du bidrage med kode, så begynd med [bidragsvejledningen](../CONTRIBUTING.md). Den særskilte lokale verifikation af 0.6 står i [afprøvning af 0.6](../docs/afproevning-0.6.md).
 
 ## Aura Harness i dit eget kodeværktøj
 
@@ -54,10 +54,11 @@ Kræver Node.js 22.12 eller nyere og npm. Kør `npm run runtime:prepare` én gan
 
 ```bash
 npm ci
+npm run runtime:prepare
 npm start
 ```
 
-Der findes lokale betapakker og pakker fra GitHub Actions; se [teststatus](../docs/teststatus.md) for præcis version og platform. Filernes signering og notarisation fremgår af den daterede teststatus. Pakker fra workflowet **Byg testpakker** er usignerede. Electron kan kræve netadgang ved installation fra kildekoden.
+Der findes lokale betapakker og pakker fra GitHub Actions; se [teststatus](../docs/teststatus.md) for præcis version og platform. Filernes signering og notarisation fremgår af den daterede teststatus. Pakker fra workflowet **Byg testpakker** er usignerede. Fra kildekoden hentes Electron ved første start, og det kræver netadgang.
 
 Appens navn og egne menuer er **Aura**. En installation fra før navneskiftet beholder sin datamappe og sit navn i nøgleringen, så gemte forbindelser og nøgler kan læses (`core/app-identity.cjs`). Under `npm start` bruges stadig udviklingsprogrammet `Electron.app` på macOS; procesvisning og visse systemdialoger kan derfor fortsat vise Electron. Dock-ikonet sættes til Aura-logoet ved opstart. Fuld systemnavngivning kræver en pakket app med egne bundle-oplysninger. Der ændres ikke i den installerede Electron-afhængighed. Navneskiftet bevarer eksisterende data- og sessionsmapper.
 
@@ -290,10 +291,15 @@ Pakkerne har Node/npm med. Ved kørsel fra kildekoden bruges en eksisterende Nod
 
 ## Afprøvning
 
-Kør fra `desktop/`:
+Kør fra `desktop/`. Denne prøve åbner ikke appen og bruger ingen AI-konto:
 
 ```bash
-node --test --test-concurrency=1 tests/*.test.cjs
+npm test
+```
+
+De øvrige prøver åbner appen eller starter kodeagenten. Kør dem, der dækker det forløb, du har ændret:
+
+```bash
 npm run test:desktop
 npm run test:setup
 npm run test:key-window
