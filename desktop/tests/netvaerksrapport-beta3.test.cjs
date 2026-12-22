@@ -30,7 +30,7 @@ function tabel(csv) {
 }
 async function mappe(t) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'aura-netvaerk-b3-'));
-  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  t.after(() => fs.rm(root, { recursive: true, force: true, maxRetries: 5 }));
   return root;
 }
 // Dialogens markup står som én skabelon i kilden. Første lag er alt uden for Se detaljer.
