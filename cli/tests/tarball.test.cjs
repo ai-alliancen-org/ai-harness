@@ -88,8 +88,8 @@ test('den udpakkede CLI beholder sikkerhedsrettelserne fra shrinkwrap efter npm 
   const request = createRequire(path.join(installed, 'package.json'));
   const plugin = await dependency(request, '@opencode-ai/plugin');
   const sandbox = await dependency(request, '@anthropic-ai/sandbox-runtime');
-  const effect = await dependency(plugin.require, 'effect');
-  const resolved = [effect, await dependency(effect.require, 'toml'), await dependency(plugin.require, 'zod'),
+  const effect = await dependency(plugin.require, 'effect'), sdk = await dependency(plugin.require, '@opencode-ai/sdk');
+  const resolved = [effect, await dependency(sdk.require, 'cross-spawn'), await dependency(effect.require, 'toml'), await dependency(plugin.require, 'zod'),
     await dependency(sandbox.require, 'node-forge'), await dependency(sandbox.require, 'zod')];
   for (const { manifest: { name, version } } of resolved) {
     const locked = new Set(Object.entries(lock.packages).filter(([file]) => file === `node_modules/${name}` || file.endsWith(`/node_modules/${name}`)).map(([, pkg]) => pkg.version));

@@ -86,18 +86,18 @@
     "@opencode-ai/plugin": "1.19.5",
     "electron-updater": "6.8.11",
     "pdfjs-dist": "6.4.299",
-    "semver": "7.8.5"
+    "semver": "7.8.6"
   },
   "overrides": {
     "effect": "4.0.0-beta.103",
     "toml": "5.0.1",
     "zod": "4.6.6",
-    "node-forge": "1.4.3",
-    "app-builder-lib": {
-      "minimatch@>=7 <11.0.1": "11.0.1"
-    },
-    "@electron/universal": {
-      "minimatch@>=7 <11.0.1": "11.0.1"
-    }
+    "node-forge": "1.4.5",
+    "cross-spawn": "7.1.2",
+    "semver@>=7 <7.8.6": "7.8.6",
+    "minimatch@>=7 <11.0.13": "11.0.13",
+    "node-gyp": "13.2.0",
+    "plist": "5.2.2",
+    "tar": "8.1.9"
   }
 }

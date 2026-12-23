@@ -1,6 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { createRequire } = require('node:module');
 const { pathToFileURL } = require('node:url');
@@ -21,20 +22,44 @@ function dependency(from, name) {
 }
 const request = createRequire(path.join(__dirname, '..', 'package.json'));
 const plugin = dependency(request, '@opencode-ai/plugin');
+const sdk = dependency(plugin.require, '@opencode-ai/sdk');
 const sandbox = dependency(request, '@anthropic-ai/sandbox-runtime');
 const effect = dependency(plugin.require, 'effect');
 const toml = dependency(effect.require, 'toml');
 const zod = dependency(plugin.require, 'zod');
 
-test('motorens og sandkassens installerede afhængigheder har de rettede sikkerhedsversioner', () => {
-  const dependencies = [[effect, '4.0.0-beta.103'], [toml, '5.0.1'], [zod, '4.6.6'],
-    [dependency(sandbox.require, 'zod'), '4.6.6'], [dependency(sandbox.require, 'node-forge'), '1.4.3']];
+function atLeast(dependencies) {
   for (const [{ manifest: { name, version } }, minimum] of dependencies) {
     assert.ok(semver.gte(version, minimum), `${name}@${version} skal være mindst ${minimum}`);
   }
+}
+
+test('motorens og sandkassens installerede afhængigheder har de rettede sikkerhedsversioner', () => {
+  atLeast([[effect, '4.0.0-beta.103'], [toml, '5.0.1'], [zod, '4.6.6'], [dependency(sdk.require, 'cross-spawn'), '7.1.2'],
+    [dependency(sandbox.require, 'zod'), '4.6.6'], [dependency(sandbox.require, 'node-forge'), '1.4.5'],
+    [dependency(dependency(request, 'electron-updater').require, 'semver'), '7.8.6']]);
   // sandbox-runtime bruger v3-API'et, som fortsat findes i den rettede Zod 4-pakke.
   const { z } = sandbox.require('zod/v3');
   assert.deepEqual(z.object({ command: z.string() }).parse({ command: 'syntetisk' }), { command: 'syntetisk' });
+});
+
+test('pakkeværktøjet finder de rettede versioner og kan stadig pakke et arkiv ud med tar 8', async t => {
+  const builder = dependency(dependency(request, 'electron-builder').require, 'app-builder-lib');
+  const universal = dependency(builder.require, '@electron/universal');
+  const gyp = dependency(dependency(builder.require, '@electron/rebuild').require, 'node-gyp');
+  atLeast([[dependency(builder.require, 'tar'), '8.0.2'], [dependency(gyp.require, 'tar'), '8.0.2'],
+    [dependency(builder.require, 'minimatch'), '11.0.10'], [dependency(universal.require, 'minimatch'), '11.0.10'],
+    [dependency(builder.require, 'plist'), '5.0.1'], [dependency(universal.require, 'plist'), '5.0.1']]);
+  // electron-builder beder om tar 7, og tar 8 har et nyt API. Kaldet her er det, electron-builder bruger til sine værktøjsarkiver
+  // (app-builder-lib/out/util/electronGet.js); filerne skal ligge på disken, når løftet er opfyldt.
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'aura-tar-')); t.after(() => fs.rmSync(work, { recursive: true, force: true }));
+  const source = path.join(work, 'kilde'), out = path.join(work, 'ud'), file = path.join(work, 'arkiv.tar.gz');
+  fs.mkdirSync(path.join(source, 'bin'), { recursive: true }); fs.mkdirSync(out);
+  fs.writeFileSync(path.join(source, 'bin', 'program'), 'syntetisk');
+  const tar = builder.require('tar');
+  await tar.create({ file, cwd: work, gzip: true }, ['kilde']);
+  await tar.extract({ file, cwd: out, strip: 1 });
+  assert.equal(fs.readFileSync(path.join(out, 'bin', 'program'), 'utf8'), 'syntetisk');
 });
 
 test('GHSA-h895-cgqg-jf52: TOML kan ikke skrive gennem Date til Object.prototype', () => {
