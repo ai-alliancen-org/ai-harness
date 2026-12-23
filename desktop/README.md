@@ -578,7 +578,7 @@ npm run release:site
 
 Workflowet **Byg testpakker** har kun manuel start. Fra 10. oktober 2026 kræver hver konkret kørsel brugerens udtrykkelige tilladelse, også efter commit/push. Byg lokalt som udgangspunkt; et ønske om installationsfiler er ikke tilladelse til at bruge GitHub-minutter. Workflowet uploader byggeartefakter til den konkrete GitHub Actions-kørsel, ikke en offentlig Release. Mac-pakker fra workflowet er usignerede, medmindre en særskilt godkendt signeringsopsætning tilføjes. Kildearkiver og tredjepartslicenser følger med runtime; projektets egen kode er under EUPL-1.2; se LICENSE.
 
-Workflowet prøver også plan, filændring, preview og fortrydelse gennem rigtig OpenCode med en lokal testmodel. Det bruger ingen ekstern model eller API-nøgle. Byggearkiver gemmes i syv dage; de er midlertidige prøver og skal ikke bruges som permanente downloadlinks. Den ændring frigør ikke plads fra ældre arkiver. En fuld lagerkvote skal håndteres særskilt, før en ny kørsel kan gemme sine filer.
+Workflowet prøver også plan, filændring, preview og fortrydelse gennem rigtig OpenCode med en lokal testmodel. Det bruger ingen ekstern model eller API-nøgle. Byggearkiver gemmes i syv dage, og fordi repositoryet er offentligt, kan alle med en GitHub-konto hente dem imens. De er midlertidige prøver og skal ikke bruges som permanente downloadlinks. Den ændring frigør ikke plads fra ældre arkiver. En fuld lagerkvote skal håndteres særskilt, før en ny kørsel kan gemme sine filer.
 
 ### Apple-notarisation
 

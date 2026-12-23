@@ -4,6 +4,22 @@ Senest kontrolleret 23. december 2026. Afsnittene er daterede, så tidligere beg
 
 [Gennemgangen før offentlig beta](offentliggoerelse.md) samler historik- og logkontrol samt de lokale prøver af README, hjemmeside og udgivelseskontrol. Den offentliggør ikke appen og ændrer ikke installationsstatus nedenfor.
 
+## Byggeworkflowet på macOS 15 · 23. december 2026
+
+Niveau: *kørt mod rigtigt materiale* på GitHubs egne maskiner i [Byg testpakker 51443143656](https://github.com/ai-alliancen-org/ai-harness/actions/runs/51443143656), commit `702a0a2` i #72 med Electron 44.13.3. Kun Apple Silicon blev færdig. Valgene står i `decisions.md`, «Byggeworkflowet på macOS 15».
+
+- **Apple Silicon bestod alle trin på `macos-15`.** Det er 1.625 af 1.625 prøver, pakningen, kildekontrollen og de fire prøver, der åbner den pakkede app: `test:package`, `test:recovery`, `test:live-app` med en lokal testmodel og `test:demo`. Dermed er ventetiden, der er tilføjet i `verify-demo.cjs`, også prøvet.
+- **Pakken til Apple Silicon** er bygget fra `702a0a2`. Den er hentet og kontrolleret på en anden Mac uden at blive åbnet. Kontrolsummerne passer, app, OpenCode, Node og Git er til arm64, den ældste macOS er 13.0, og appen i diskbilledet er den samme som i zip-filen. `verify-package-source` godkender 162 appfiler, 34 profilfiler og de fastlåste værktøjer. Pakken har ingen udgiversignatur, fordi workflowet ikke signerer.
+- **Kørslen dækker kun koden i `702a0a2`.** Senere ændringer på `main` er ikke bygget på GitHub, heller ikke #76, som ændrer appen.
+- **Intel stoppede ved `npm test`, så der blev ikke bygget en Intel-pakke.** 1.621 af 1.625 prøver bestod. De fire andre nåede ikke deres tidsgrænse på den langsommere maskine: to om «Retry-After 300» i `m3-opencode-real.test.cjs`, Python-serveren i `project-runtime.test.cjs` og grænsen på 200 ms i `secrets.test.cjs`, hvor en tekst tog 238 ms.
+- **Windows gik i stå ved `npm test` og blev stoppet i hånden, så der blev heller ikke bygget en Windows-pakke.** Efter 28 af 291 prøvefiler havde 156 prøver bestået, og 5 var fejlet. Begge årsager ligger i prøverne og ikke i appen. Fire prøver i `approvals-card-ui.test.cjs` sætter en Windows-sti ind i JSON-tekst uden at beskytte de omvendte skråstreger. `c1-ramme-uden-adresse.test.cjs` sletter sin mappe, før den stopper serveren, der kører i den. Det afviser Windows, så serveren kører videre, og prøvefilen slutter aldrig.
+- **De nye actions virkede uden advarsler.** `checkout` 7 og `setup-node` 7 kørte på alle tre maskiner og `upload-artifact` 7 på Apple Silicon.
+- **Lokalt** er Intel- og Windows-pakken bygget uden signatur på `ec7da03` med Electron 44.9.1. Kildekontrollen godkendte begge.
+
+**Ikke prøvet.** Pakning og appprøver på GitHubs Intel- og Windows-maskiner. De lokale Intel- og Windows-pakker er ikke åbnet.
+
+**Mangler, før Windows kan bygge.** De sidste 263 prøvefiler blev ikke nået. Mindst tre prøver mere kan ikke bestå dér: `Q:B2-1` i `v-sikkerhedsnet-nye-projekter.test.cjs` kalder `/usr/bin/which`, og to i `windows-package.test.cjs` slår filer op i `app.asar` med almindelig skråstreg, hvor `@electron/asar` på Windows kun finder dem med omvendt. `verify-package-source.cjs` har samme fejl og vil stoppe jobbet, når prøverne består. Suiten kører én fil ad gangen, så en prøvefil, der hænger, stopper resten. Nodes `--test-force-exit` afslutter sådan en fil; det er kun prøvet med et lille eksempel på en Mac.
+
 ## Slutningen af en kommandos output · 23. december 2026
 
 Niveau: *kørt mod rigtigt materiale* (den rigtige OpenCode 1.19.6 med en falsk model på 127.0.0.1) på macOS 27.2, Apple Silicon. Ingen Electron-kørsel, intet GitHub-workflow og ingen udgivelse. Valgene står i `decisions.md`, «Slutningen af en kommandos output».
