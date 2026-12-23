@@ -620,6 +620,49 @@ npx --no-install electron-builder --config electron-builder.cjs --mac dmg zip --
 Intel bruger `--x64` og den tilsvarende Intel-app. En Intel-app kørt med Rosetta er ikke en prøve på Intel-hardware; den medfølgende OpenCode-binær kan kræve CPU-egenskaber, som Rosetta ikke stiller til rådighed. Windows- og Intel-pakker må ikke beskrives som installationsafprøvet alene på baggrund af en vellykket bygning.
 
 
+### Windows-signering
+
+Windows-pakken signeres som `komplai ApS` med Microsoft Artifact Signing. Det sker under pakningen, også når den bygges på en Mac:
+
+```bash
+HARNESS_WINDOWS_SIGNING=~/.config/aura/windows-signing.json npm run package:windows -- --x64
+```
+
+Uden `HARNESS_WINDOWS_SIGNING` bygges pakken usigneret. Er den sat, stopper pakningen, hvis en af filerne ikke bliver signeret. Auras egne fire programmer signeres: `Aura.exe`, `elevate.exe`, afinstallationsprogrammet og installationsfilen. Git, Node, OpenCode og npm-pakkerne røres ikke og beholder udgivernes egne signaturer.
+
+Kontrollér resultatet. Det kræver ikke Windows:
+
+```bash
+node scripts/verify-windows-signature.cjs release/win-unpacked/Aura.exe release/Aura-VERSION-win-x64.exe
+```
+
+Kontrollen dækker udgiveren, at filen er uændret siden signeringen, tidsstemplet og certifikaterne i filen. Selve rodcertifikatet og eventuel tilbagekaldelse kontrolleres kun af Windows.
+
+Opsætning på en ny maskine:
+
+1. Installér Java og Azure CLI.
+2. Hent `jsign-7.7.jar` fra [jsigns udgivelser](https://github.com/ebourg/jsign/releases/tag/7.7). `scripts/sign-windows.cjs` afviser en fil med en anden SHA-256 end den låste.
+3. Log ind med `az login` som en bruger med rollen `Artifact Signing Certificate Profile Signer` på signeringskontoen. Brug en særskilt `AZURE_CONFIG_DIR`, hvis maskinen også har adgang til andre Azure-miljøer.
+4. Gem opsætningen uden for repositoryet, fx som `~/.config/aura/windows-signing.json`:
+
+```json
+{
+  "endpoint": "REGION.codesigning.azure.net",
+  "account": "SIGNERINGSKONTO",
+  "profile": "CERTIFIKATPROFIL",
+  "azureConfigDir": "~/.azure-signering",
+  "jsign": "jsign-7.7.jar"
+}
+```
+
+Stierne er relative til filen, og `azureConfigDir` kan udelades. Filen rummer ingen nøgle: Azure CLI giver en kortvarig adgang til hver signering, og den gives kun videre til jsign i miljøet. Læg ikke navnene på Azure-kontoen i repositoryet.
+
+Certifikaterne gælder kun i få dage, og Microsoft fornyer dem. Hver signatur får derfor et tidsstempel, så den også gælder bagefter.
+
+Forløbet er prøvet på en Mac. Workflowet **Byg testpakker** bygger fortsat usignerede Windows-pakker.
+
+En signatur viser, hvem der har udgivet filen. SmartScreen kan stadig advare, indtil filen er hentet nok gange. En signeret pakke er endnu ikke installeret, startet eller opdateret på Windows.
+
 ### Faktisk afprøvning · 25. september 2026
 
 45 automatiske tests består. Den signerede Apple Silicon-app er startet som pakket app med isolerede brugerdata, normal HOME og begrænset PATH. De medfølgende OpenCode-, Git- og Node/npm-værktøjer er kontrolleret. Et syntetisk projekt er oprettet, vist i preview og versionsgemt gennem brugerfladen med eksplicit lokal Git-identitet. En rigtig OpenCode-session mod en kontrolleret lokal modelserver har gennemført planlægning, godkendt filændring, preview og manuel versionsgemning. Testen bruger ingen ekstern betalt model. Automatiske checkpoints afvises korrekt, når Git-filtre er aktive; den manuelle vej er afprøvet i pakken.

@@ -47,7 +47,7 @@ test('et commit, der ikke findes i den aktuelle historik, afvises', async t => {
 
 test('produktlisten dækker byggekonfiguration, entitlements og byggescripts', async () => {
   const names = await productFiles(path.join(__dirname, '..'));
-  for (const name of ['electron-builder.cjs', 'packaging/entitlements.mac.plist', 'packaging/entitlements.node.mac.plist', 'scripts/sign-mac.cjs', 'scripts/prepare-runtime.cjs', 'main.cjs', 'core/engine.cjs', '../LICENSE']) assert.ok(names.includes(name), name);
+  for (const name of ['electron-builder.cjs', 'packaging/entitlements.mac.plist', 'packaging/entitlements.node.mac.plist', 'scripts/sign-mac.cjs', 'scripts/sign-windows.cjs', 'scripts/verify-windows-signature.cjs', 'scripts/prepare-runtime.cjs', 'main.cjs', 'core/engine.cjs', '../LICENSE']) assert.ok(names.includes(name), name);
   assert.ok(names.some(name => name.startsWith('packaging/licenses/')));
 });
 

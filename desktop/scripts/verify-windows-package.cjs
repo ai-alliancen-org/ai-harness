@@ -19,9 +19,14 @@ async function peMachine(file) {
     return pe.readUInt16LE(4);
   } finally { await handle.close(); }
 }
+// En usigneret pakke kan stadig kontrolleres. Findes der en signatur, skal den være gyldig og fra den rigtige udgiver.
+async function signature(file) {
+  try { const { publisher, signedAt } = await require('./verify-windows-signature.cjs').verify(file); return { publisher, signedAt }; }
+  catch (error) { if (error.code === 'UNSIGNED') return null; throw error; }
+}
 async function executableMetadata(file, archive, version) {
   const { NtExecutable, NtExecutableResource, Resource } = require('resedit');
-  const entries = NtExecutableResource.from(NtExecutable.from(await fs.readFile(file))).entries;
+  const entries = NtExecutableResource.from(NtExecutable.from(await fs.readFile(file), { ignoreCert: true })).entries;
   const info = Resource.VersionInfo.fromEntries(entries)[0]; assert.ok(info, 'Windows-versionsteksten mangler.');
   const locale = info.getAllLanguagesForStringValues()[0], values = info.getStringValues(locale);
   assert.equal(values.ProductName, 'Aura'); assert.equal(values.FileDescription, 'Aura'); assert.equal(values.FileVersion, version);
@@ -86,7 +91,7 @@ async function inspect(directory, { candidate = false } = {}) {
   assert.equal(metadata.name, 'aura-desktop'); assert.equal(metadata.productName, 'Aura');
   assert.equal(update.provider, 'generic'); assert.equal(update.url, 'https://ai-alliancen-org.github.io/ai-harness/updates/'); assert.equal(update.channel, 'beta');
   const executable = await executableMetadata(path.join(directory, 'Aura.exe'), archive, metadata.version);
-  const result = { version: metadata.version, dependencies: metadata.dependencies, target: runtime.target, runtime: runtime.versions, update, binaries, executable };
+  const result = { version: metadata.version, dependencies: metadata.dependencies, target: runtime.target, runtime: runtime.versions, update, binaries, executable, signature: await signature(path.join(directory, 'Aura.exe')) };
   if (candidate) {
     result.source = await require('./verify-package-source.cjs').verify(resources, runtime.target);
     result.pluginRuntime = await pluginClosure(archive);
@@ -105,6 +110,7 @@ async function verify(oldDirectory, newDirectory) {
   const old = await inspect(oldDirectory), candidate = await inspect(newDirectory, { candidate: true });
   assert.ok(semver.gt(candidate.version, old.version)); assert.equal(candidate.target, old.target);
   assert.deepEqual(candidate.update, old.update, 'Opdateringskanal, cache eller signaturkrav er ændret. Gennemgå migrationen.');
+  assert.ok(candidate.signature || !old.signature, 'Den tidligere pakke er signeret, men den nye er ikke. Byg igen med HARNESS_WINDOWS_SIGNING.');
   const unchangedRuntimeBinaries = [];
   if (JSON.stringify(old.runtime) === JSON.stringify(candidate.runtime)) {
     for (const [name, value] of Object.entries(old.binaries).filter(([name]) => name !== 'Aura.exe')) {

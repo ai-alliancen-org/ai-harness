@@ -6,7 +6,7 @@ const { execFileSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const hash = value => createHash('sha256').update(value).digest('hex');
 // Scripts, der forbereder, pakker, signerer eller afgør kildebevisets filliste.
-const BUILD_SCRIPTS = ['create-icon.cjs', 'package-source-proof.cjs', 'prepare-runtime.cjs', 'runtime-integrity.cjs', 'sign-mac.cjs', 'signed-runtime-proof.cjs', 'verify-package-source.cjs'];
+const BUILD_SCRIPTS = ['create-icon.cjs', 'package-source-proof.cjs', 'prepare-runtime.cjs', 'runtime-integrity.cjs', 'sign-mac.cjs', 'sign-windows.cjs', 'signed-runtime-proof.cjs', 'verify-package-source.cjs', 'verify-windows-signature.cjs'];
 // Mapper, hvis indhold er produktfiler.
 const FOLDERS = ['packaging/licenses', 'core', 'ui', '../profiles/skills'];
 

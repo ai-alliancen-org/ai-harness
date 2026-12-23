@@ -844,3 +844,12 @@ Beta 3-valg 4 er bygget. Brugeren valgte det som næste opgave efter beta 4.
 - **Beskyttelsen af motorens nøgler fra beta 5 virker som før.** Den bygger på, hvordan OpenCode læser sin adgangskode ved start. Prøven mod den rigtige motor består på 1.19.6: ingen af de tre nøgler kan læses af andre programmer efter start, og modellen og forhåndsvisningens værktøj virker stadig.
 - **De gamle optagelser bliver liggende.** Vejledningens trin 4 i `desktop/tests/fixtures/opencode-1.18.33/README.md` siger, at den gamle mappe skal fjernes. Det er ikke gjort, fordi den nye README og kommentarer i prøverne henviser til 1.19.5-mappen. Brugeren har ikke taget stilling til at slette den.
 - **Tabt output er ikke rettet i Aura.** OpenCode holder op med at læse, når kommandoen slutter, også når der stadig ligger output (`packages/opencode/src/tool/shell.ts`, samme fil i 1.19.5 og 1.19.6). Fejlen ligger i OpenCode og var der før opgraderingen.
+
+### Windows-pakken kan signeres, 23. december 2026
+
+- **Udgiveren er komplai ApS.** Det er samme selskab, der signerer Mac-pakkerne. Microsoft Artifact Signing opbevarer certifikatet og fornyer det, så der er ingen certifikatfil eller nøgle at passe på. Adgangen styres i Azure.
+- **Slået fra, indtil den lokale opsætning er angivet.** `HARNESS_WINDOWS_SIGNING` peger på en fil med navnene på Azure-kontoen. De står ikke i repositoryet. Er variablen sat, stopper pakningen, hvis en af filerne ikke bliver signeret.
+- **`jsign` i stedet for electron-builders egen Azure-signering.** Den indbyggede bruger et PowerShell-modul til Windows, og Auras Windows-pakke bygges på en Mac. `jsign` er låst til version 7.7 med SHA-256, fordi værktøjet får adgang til at signere i udgiverens navn.
+- **De medfølgende værktøjer signeres ikke.** electron-builder signerer ellers alle `.exe`-filer i pakken, også Git, Node og OpenCode. Det ville erstatte udgivernes egne signaturer, få runtimekontrollen til at fejle og gøre komplai ApS til udgiver af andres programmer.
+- **Kontrollen kræver ikke Windows.** `verify-windows-signature.cjs` læser signaturen direkte i filen, og signeringen bruger den på hver fil. Selve rodcertifikatet og tilbagekaldelse kan kun Windows kontrollere.
+- **Udgiverkontrol ved opdatering venter.** Med `publisherName` ville de installerede udgaver kun tage imod opdateringer signeret af komplai ApS. Virker kontrollen ikke på Windows, kan brugerne ikke længere opdatere fra appen. Den slås derfor først til, når en signeret opdatering er prøvet på en Windows-pc.

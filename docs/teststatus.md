@@ -4,6 +4,20 @@ Senest kontrolleret 23. december 2026. Afsnittene er daterede, så tidligere beg
 
 [Gennemgangen før offentlig beta](offentliggoerelse.md) samler historik- og logkontrol samt de lokale prøver af README, hjemmeside og udgivelseskontrol. Den offentliggør ikke appen og ændrer ikke installationsstatus nedenfor.
 
+## Signering af Windows-pakken · 23. december 2026
+
+Niveau: *kørt mod rigtigt materiale* (en hel Windows x64-pakke og Microsofts signeringstjeneste) på macOS 27.2, Apple Silicon. Intet er startet på Windows, og intet er udgivet. Valgene står i `decisions.md`, «Windows-pakken kan signeres», og fremgangsmåden i `desktop/README.md`, «Windows-signering».
+
+- **Pakken** er bygget i en midlertidig kopi af `main` (`4f7915d`) med ændringen, electron-builder 26.18.0 og Electron 44.9.1. To ting afviger fra en udgivelse: værktøjerne til Windows er dem fra beta 4 med OpenCode 1.19.5, og trinnet, der kræver committet kildekode, er sprunget over.
+- **Signeret:** `Aura.exe`, `elevate.exe`, afinstallationsprogrammet og installationsfilen, alle af `komplai ApS` og med tidsstempel. `verify-windows-signature.cjs` godkender alle fire. Et særskilt kontrolprogram uden fælles kode godkender `Aura.exe`, `elevate.exe` og installationsfilen helt til Microsofts rodcertifikat.
+- **De medfølgende værktøjer er urørte:** 2.425 filer er identiske med de forberedte, og Git, Node og OpenCode har stadig udgivernes egne signaturer.
+- **Installationsfilen** er pakket ud, og alle 6.237 filer er byte for byte de kontrollerede.
+- **Opdatering:** `app-update.yml` er den samme som i beta 4, så appen kontrollerer ikke udgiveren.
+- **Afvises:** den offentliggjorte, usignerede beta 4, en signeret fil med én ændret bit og en fil fra en anden udgiver.
+- **Suiterne:** desktop 1.625 af 1.625, heraf seks nye prøver i `windows-signing.test.cjs`. CLI 120 bestået, ingen fejlede, og 4 er sprunget over som før.
+
+**Ikke prøvet.** Installation, start, SmartScreen, opdatering og afinstallation på Windows, Windows ARM64 og en signeret pakke bygget fra committet kildekode.
+
 ## Opgradering til OpenCode 1.19.6 · 23. december 2026
 
 Niveau: *kørt mod rigtigt materiale* (den rigtige OpenCode 1.19.6 med en falsk model på 127.0.0.1) på macOS 27.2, Apple Silicon. Ingen Electron-kørsel, intet GitHub-workflow og ingen udgivelse. Valgene står i `decisions.md`, «OpenCode 1.19.6».

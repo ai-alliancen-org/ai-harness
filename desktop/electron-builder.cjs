@@ -1,6 +1,9 @@
 const path = require('node:path');
 const { Arch } = require('builder-util');
 const profileResources = [{ from: '../LICENSE', to: 'LICENSE' }, { from: '../profiles', to: 'profiles', filter: ['grundregler.md','gitignore.txt','catalog.json','skills/**/*'] }];
+// Windows-pakken signeres kun, når HARNESS_WINDOWS_SIGNING peger på den lokale opsætning. En manglende signatur stopper så pakningen.
+// Udgiveren skrives ikke i app-update.yml: så ville installerede udgaver afvise en opdatering med en anden eller ingen udgiver.
+const windowsSigning = process.env.HARNESS_WINDOWS_SIGNING ? { forceCodeSigning: true, signtoolOptions: { sign: require('./scripts/sign-windows.cjs').sign, signingHashAlgorithms: ['sha256'], publisherName: null } } : {};
 module.exports = {
   appId: 'org.ai-alliancen.harness', productName: 'Aura',
   directories: { output: 'release', buildResources: 'packaging' },
@@ -10,7 +13,7 @@ module.exports = {
   artifactName: 'Aura-${version}-${os}-${arch}.${ext}',
   mac: { target: ['dmg','zip'], category: 'public.app-category.developer-tools', icon: 'packaging/icon.png', identity: process.env.HARNESS_SIGN_IDENTITY || null, hardenedRuntime: true, entitlements: 'packaging/entitlements.mac.plist', entitlementsInherit: 'packaging/entitlements.mac.plist', sign: require('./scripts/sign-mac.cjs').sign, notarize: false },
   dmg: { sign: false },
-  win: { icon: 'packaging/icon.png', target: ['nsis'], signAndEditExecutable: true },
+  win: { icon: 'packaging/icon.png', target: ['nsis'], signAndEditExecutable: true, ...windowsSigning },
   nsis: { oneClick: false, perMachine: false, allowToChangeInstallationDirectory: true, createDesktopShortcut: true, deleteAppDataOnUninstall: false, language: '1030' },
   publish: { provider: 'generic', url: 'https://ai-alliancen-org.github.io/ai-harness/updates/', channel: 'beta' },
   generateUpdatesFilesForAllChannels: false,
