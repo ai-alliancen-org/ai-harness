@@ -6,6 +6,22 @@ const network = require('../core/network-journal.cjs');
 const { startGateway } = require('../core/gateway.cjs');
 const { listModels } = require('../core/connections.cjs');
 
+// Venter på det, prøven skal bruge, i stedet for en fast tid. Loftet på mindst 10 sekunder nås kun, når noget er galt, og så
+// melder prøvens egne krav fejlen.
+const until = async check => { for (let i = 0; !check() && i < 1000; i++) await delay(10); };
+// Gatewayens grænse for stilstand er her længere end hele prøven. Prøven udløser den selv, når kaldet eller det delvise svar er
+// nået frem. Med en kort grænse kunne gatewayen på en travl computer give op før det. Alle andre timere kører som normalt, for
+// fetch bruger dem også.
+const idleLimit = 54_321;
+function idleTrigger(t) {
+  const started = t.mock.method(globalThis, 'setTimeout').mock, cleared = t.mock.method(globalThis, 'clearTimeout').mock;
+  return () => {
+    const limit = started.calls.findLast(call => call.arguments[1] === idleLimit);
+    assert.ok(limit && !cleared.calls.some(call => call.arguments[0] === limit.result), 'the gateway has an active idle limit');
+    limit.arguments[0]();
+  };
+}
+
 async function fixture(t, handle) {
   const requests = [];
   const server = http.createServer(async (req, res) => {
@@ -32,10 +48,10 @@ test('gateway observes waiting, headers and body while forwarding exactly one or
   });
   const { send } = await gatewayFor(t, server);
   const response = send();
-  for (let i = 0; !headers && i < 100; i++) await delay(5);
+  await until(() => headers);
   assert.ok(headers); assert.equal(server.records()[0].status, 'attempted'); assert.equal(server.records()[0].headersMs, null);
   headers();
-  for (let i = 0; server.records()[0].status !== 'headers' && i < 100; i++) await delay(5);
+  await until(() => server.records()[0].status === 'headers');
   assert.equal(server.records()[0].status, 'headers'); assert.equal(server.records()[0].firstBodyMs, null);
   body(); const text = await (await response).text();
   assert.match(text, /fixture-private-answer/);
@@ -49,19 +65,26 @@ test('gateway observes waiting, headers and body while forwarding exactly one or
 
 test('gateway error, partial stream, Stop and timeout keep existing transport behavior', async t => {
   for (const scenario of ['http', 'stream', 'stop', 'timeout', 'timeout-headers']) {
-    await t.test(scenario, async t => {
+    await t.test(scenario, { timeout: 30_000 }, async t => {
+      const goIdle = idleTrigger(t); let provider;
       const server = await fixture(t, (_req, res) => {
+        provider = res;
         if (scenario === 'http') return res.writeHead(429).end('fixture-provider-error');
         if (scenario === 'timeout-headers') return;
         res.writeHead(200, { 'content-type': 'text/event-stream' }); res.write('data: {"partial":true}\n\n');
-        if (scenario === 'stream') setTimeout(() => res.destroy(), 10);
       });
-      const { gateway, send } = await gatewayFor(t, server, { idleLimit: scenario.startsWith('timeout') ? 50 : 1000 });
-      const response = await send();
+      const { gateway, send } = await gatewayFor(t, server, { idleLimit });
+      const sent = send();
+      if (scenario === 'timeout-headers') { await until(() => server.requests.length); goIdle(); }
+      const response = await sent;
       if (scenario === 'timeout-headers') { assert.equal(response.status, 502); await response.text(); }
       else if (scenario === 'http') { assert.equal(response.status, 429); await response.text(); }
-      else { if (scenario === 'stop') gateway.abort(); await assert.rejects(response.text()); }
-      for (let i = 0; ['headers','receiving'].includes(server.records()[0].status) && i < 100; i++) await delay(5);
+      else {
+        assert.equal(response.status, 200, 'the engine has the partial answer before the stream breaks');
+        if (scenario === 'stream') provider.destroy(); else if (scenario === 'stop') gateway.abort(); else goIdle();
+        await assert.rejects(response.text());
+      }
+      await until(() => !['headers','receiving'].includes(server.records()[0].status));
       const row = server.records()[0];
       assert.equal(row.status, scenario === 'stop' ? 'cancelled' : 'failed');
       if (scenario.startsWith('timeout')) assert.equal(row.errorCategory, 'timeout');

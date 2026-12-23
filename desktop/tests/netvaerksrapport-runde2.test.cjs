@@ -23,6 +23,14 @@ async function mappe(t) {
   return dir;
 }
 const gemt = async dir => JSON.parse(await fsp.readFile(path.join(dir, 'requests.json'), 'utf8'));
+// Udfører handlingen og venter på den gemning, journalen selv planlægger bagefter. En fast ventetid kan være for kort på en travl
+// computer. Kommer gemningen ikke inden for mindst 10 sekunder, fejler prøvens krav til filen. Filen læses først, når gemningen
+// er færdig, for på Windows kan en åben fil spærre for, at den nye lægges på plads.
+async function gemningEfter(t, journal, handling) {
+  const save = t.mock.method(journal, 'save').mock; handling();
+  for (let i = 0; !save.callCount() && i < 1000; i++) await new Promise(resolve => setTimeout(resolve, 10));
+  await save.calls[0]?.result;
+}
 const record = (n, startedAt, host) => ({ id: id(n), startedAt, status: 'completed', category: 'model', host, locality: 'remote' });
 
 // --- N:E-6 ---
@@ -70,8 +78,7 @@ test('N:E-7: det, der gemmes, overholder også 30 dage, og filen ryddes, når ra
   await aaben.observedFetch('https://api.gammel.dk/y', {}, { category: 'model' }, () => new Response('svar'));
   await aaben.flush(); assert.equal((await gemt(anden)).records.length, 1);
   tid = nu + (RETENTION_DAYS + 1) * DAG;
-  aaben.snapshot();
-  await new Promise(resolve => setTimeout(resolve, 150));
+  await gemningEfter(t, aaben, () => aaben.snapshot());
   assert.deepEqual((await gemt(anden)).records, [], 'filen er ryddet uden genstart');
 });
 
@@ -80,8 +87,7 @@ test('N:E-7: en Aura, der står åben uden kald og uden at rapporten vises, rydd
   const journal = new NetworkJournal({ now: () => tid, sweepMs: 20 }); await journal.configure({ directory: dir });
   await journal.observedFetch('https://api.gammel.dk/z', {}, { category: 'model' }, () => new Response('svar'));
   await journal.flush(); assert.equal((await gemt(dir)).records.length, 1);
-  tid = nu + (RETENTION_DAYS + 1) * DAG;
-  await new Promise(resolve => setTimeout(resolve, 200));
+  await gemningEfter(t, journal, () => { tid = nu + (RETENTION_DAYS + 1) * DAG; });
   assert.deepEqual((await gemt(dir)).records, [], 'den løbende oprydning har fjernet kaldet fra filen');
 });
 
