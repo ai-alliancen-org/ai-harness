@@ -119,10 +119,12 @@ test('Stop aborts a running request once; observer does not replace the abort er
   assert.equal(fixture.requests.length, 1); assert.equal(journal.snapshot().records[0].status, 'cancelled'); assert.equal(journal.snapshot().records[0].errorCategory, 'aborted');
 });
 
-test('timeout before response headers is a failure rather than user cancellation', async t => {
-  const fixture = await server(t, () => {});
+test('timeout before response headers is a failure rather than user cancellation', { timeout: 30_000 }, async t => {
+  // Fristen begynder først, når serveren har fået kaldet. På en travl computer kunne den ellers udløbe før det.
+  const deadline = new AbortController();
+  const fixture = await server(t, () => AbortSignal.timeout(100).addEventListener('abort', event => deadline.abort(event.target.reason)));
   const journal = new NetworkJournal();
-  await assert.rejects(journal.observedFetch(fixture.url, { signal: AbortSignal.timeout(100), redirect: 'error' }, { category: 'model' }), { name: 'TimeoutError' });
+  await assert.rejects(journal.observedFetch(fixture.url, { signal: deadline.signal, redirect: 'error' }, { category: 'model' }), { name: 'TimeoutError' });
   assert.equal(fixture.requests.length, 1);
   const record = journal.snapshot().records[0];
   assert.equal(record.status, 'failed'); assert.equal(record.errorCategory, 'timeout'); assert.equal(record.headersMs, null);

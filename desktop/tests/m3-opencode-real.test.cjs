@@ -7,12 +7,18 @@ const http = require('node:http');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
+const { setTimeout: delay } = require('node:timers/promises');
 const { OpenCodeEngine, findExecutable, VERSION } = require('../core/engine.cjs');
 const { startGateway } = require('../core/gateway.cjs');
 const connections = require('../core/connections.cjs');
 
 const binary = path.join(__dirname, '..', '.runtime', `${process.platform}-${process.arch}`, 'opencode', 'bin', process.platform === 'win32' ? 'opencode.exe' : 'opencode');
-const real = { skip: process.platform === 'win32' || !require('node:fs').existsSync(binary) ? 'den forberedte OpenCode-runtime findes ikke' : false, timeout: 120_000 };
+const real = { skip: process.platform === 'win32' || !require('node:fs').existsSync(binary) ? 'den forberedte OpenCode-runtime findes ikke' : false, timeout: 600_000 };
+// Venter på det, prøven skal bruge, i stedet for en fast tid. Under belastning er motoren målt til over et minut om at starte og et
+// halvt minut om sit første kald. Loftet på mindst fire minutter nås kun, når noget er galt, og så melder prøvens egne krav fejlen.
+const indtil = async check => { for (let i = 0; !check() && i < 24_000; i++) await delay(10); };
+// OpenCode melder, når et kald er fejlet, og hvornår den prøver igen.
+const nytForsøg = event => event.type === 'session.status' && event.properties?.status?.type === 'retry';
 
 // Falsk model: hvert kald til hovedsamtalen (med værktøjer) får næste svar fra planen; ellers et almindeligt svar.
 async function falskModel(plan) {
@@ -36,7 +42,7 @@ function svar(tekst) {
   return 'data: ' + JSON.stringify(ramme) + '\n\n' + 'data: ' + JSON.stringify({ ...ramme, choices: [{ index: 0, delta: {}, finish_reason: 'stop' }], usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } }) + '\n\ndata: [DONE]\n\n';
 }
 
-async function kør(t, plan, { grænse = 100_000 } = {}) {
+async function begynd(t, plan) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'aura-m3-real-')); t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const model = await falskModel(plan); t.after(() => { model.server.closeAllConnections(); model.server.close(); });
   const forbindelse = { id: 'f', name: 'Lokal', kind: 'compatible', baseURL: `http://127.0.0.1:${model.port}/v1` }, valgt = { id: 'falsk', name: 'falsk' };
@@ -44,17 +50,22 @@ async function kør(t, plan, { grænse = 100_000 } = {}) {
   const gateway = await startGateway(forbindelse, valgt, '', null, (message, failure) => fejl.push({ message, failure }));
   t.after(() => gateway.close());
   const root = path.join(dir, 'projekt'); await fs.mkdir(root);
-  const hændelser = []; let afslut; const færdig = new Promise(resolve => { afslut = resolve; });
-  const engine = new OpenCodeEngine({ root: await fs.realpath(root), directory: path.join(dir, 'motor'), provider: connections.engineProvider(forbindelse, valgt, gateway.url, gateway.token), model: valgt, mode: 'chat', onEvent: event => {
+  const hændelser = [], r = { fejl, model, hændelser, slutning: null }; let pauser = 0;
+  const engine = new OpenCodeEngine({ root: await fs.realpath(root), directory: path.join(dir, 'motor'), provider: connections.engineProvider(forbindelse, valgt, gateway.url, gateway.token), model: valgt, mode: 'chat', startTimeout: 240_000, onEvent: event => {
     hændelser.push(event);
-    if (['session.idle', 'session.error', 'engine.error'].includes(event.type)) afslut(event.type);
+    if (['session.idle', 'session.error', 'engine.error'].includes(event.type)) r.slutning ||= event.type;
+    // Motorens egne pauser afhænger ikke af, hvor travl computeren er. Er de over 100 sekunder i alt, hænger opgaven.
+    if (nytForsøg(event) && (pauser += event.properties.status.next - Date.now()) > 100_000) r.slutning ||= 'hang';
   } });
   t.after(() => engine.close());
   await engine.start();
-  const start = Date.now();
+  r.start = Date.now();
   await engine.send('Sig hej.', 'Prøve.');
-  let vagt; const slutning = await Promise.race([færdig, new Promise(resolve => { vagt = setTimeout(() => resolve('hang'), grænse); })]); clearTimeout(vagt);
-  return { slutning, fejl, model, hændelser, sekunder: (Date.now() - start) / 1000, engine };
+  return r;
+}
+async function kør(t, plan) {
+  const r = await begynd(t, plan); await indtil(() => r.slutning);
+  return { ...r, slutning: r.slutning || 'hang', sekunder: (Date.now() - r.start) / 1000 };
 }
 
 // Skeptikerens fund: en 429 med Retry-After over loftet gav altid kvotekortet («Kontoen hos udbyderen er brugt op»), også ved
@@ -62,7 +73,10 @@ async function kør(t, plan, { grænse = 100_000 } = {}) {
 // tekst. I Aura stopper den melding opgaven (ChatSession: engine.error), så prøven venter ikke på OpenCodes egen afslutning.
 for (const [tekst, type] of [['Rate limit reached for requests per minute', 'limit'], ['You exceeded your current quota, please check your plan and billing details.', 'quota']]) {
   test(`en 429 med Retry-After 300 og «${tekst.slice(0, 30)} …» giver typen ${type}, og udbyderen kaldes kun én gang`, real, async t => {
-    const r = await kør(t, [{ status: 429, retryAfter: '300', tekst }], { grænse: 8_000 });
+    const r = await begynd(t, [{ status: 429, retryAfter: '300', tekst }]);
+    // Prøven venter, til motoren har kaldt udbyderen og er afvist i sit næste forsøg, uanset hvor længe det tager. Derefter holder den
+    // øje i et fast tidsrum, hvor motoren prøver en gang til (efter 4 til 5 sekunder).
+    await indtil(() => r.slutning || r.hændelser.some(e => nytForsøg(e) && e.properties.status.attempt > 1)); await delay(6_000);
     assert.deepEqual(r.model.hovedkald(), [429], 'udbyderen kaldes ikke igen');
     assert.equal(r.fejl.length, 1, 'gatewayen melder fejlen én gang');
     assert.equal(r.fejl[0].failure.kind, type);
@@ -92,7 +106,7 @@ test('the real engine automatically retries a connection lost after headers and 
 });
 
 test('5d: en vedvarende 503 ender med en klar fejl fra OpenCode inden for en afgrænset tid, og Aura låser ikke (ingen 409)', real, async t => {
-  const r = await kør(t, [{ status: 503 }], { grænse: 100_000 });
+  const r = await kør(t, [{ status: 503 }]);
   const antal = r.model.hovedkald().length;
   console.log(`[5d] vedvarende 503: slutning=${r.slutning}, hovedkald=${antal}, ${r.sekunder.toFixed(1)} s`);
   assert.equal(r.slutning, 'session.error', 'opgaven må ikke hænge');

@@ -4,11 +4,23 @@ const http = require('node:http');
 const { setTimeout: delay } = require('node:timers/promises');
 const { OpenCodeEngine } = require('../core/engine.cjs');
 const { EngineEvents } = require('../core/engine-events.cjs');
-const waitFor = async check => { for (let i = 0; i < 400; i++) { if (check()) return; await delay(5); } assert.fail('Recovery did not reach expected state'); };
+// Venter på det, prøven skal bruge. Loftet på mindst 10 sekunder nås kun, når noget er galt.
+const waitFor = async check => { for (let i = 0; i < 2000; i++) { if (check()) return; await delay(5); } assert.fail('Recovery did not reach expected state'); };
+// Motorens grænse for stilhed er her længere end hele prøven, og prøven udløser den selv, når forbindelsen er oppe. Med en kort
+// grænse kunne motoren på en travl computer afbryde en forbindelse, før serveren havde set den. Alle andre timere kører som normalt.
+const idleLimit = 54_321;
+function idleTrigger(t) {
+  const started = t.mock.method(globalThis, 'setTimeout').mock, cleared = t.mock.method(globalThis, 'clearTimeout').mock;
+  return () => {
+    const limit = started.calls.findLast(call => call.arguments[1] === idleLimit);
+    assert.ok(limit && !cleared.calls.some(call => call.arguments[0] === limit.result), 'the event connection has an active idle limit');
+    limit.arguments[0]();
+  };
+}
 const message = (text, done = false) => ({ info: { id: 'assistant-1', parentID: 'msg-current', sessionID: 'session-a', role: 'assistant', time: { ...(done ? { completed: 1 } : {}) }, ...(done ? { finish: 'stop' } : {}) }, parts: [{ id: 'text-1', messageID: 'assistant-1', sessionID: 'session-a', type: 'text', text }] });
 const ask = { id: 'permission-1', sessionID: 'session-a', permission: 'edit', patterns: ['public/index.html'], metadata: {} };
 async function fixture(t, options = {}) {
-  const events = [], calls = [], streams = [];
+  const events = [], calls = [], streams = [], goIdle = idleTrigger(t);
   const state = { messages: [message('Before')], status: { 'session-a': { type: 'busy' } }, permissions: [ask], questions: [] };
   const server = http.createServer(async (req, res) => {
     calls.push({ method: req.method, url: req.url });
@@ -20,12 +32,19 @@ async function fixture(t, options = {}) {
     res.end(JSON.stringify(value));
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
-  const engine = new OpenCodeEngine({ root: '/synthetic', model: { id: 'selected' }, onEvent: e => events.push(e), recovery: { delays: [5, 10, 15], idleLimit: 1000, ...options } });
+  const engine = new OpenCodeEngine({ root: '/synthetic', model: { id: 'selected' }, onEvent: e => events.push(e), recovery: { delays: [5, 10, 15], idleLimit, ...options } });
   Object.assign(engine, { active: true, session: { id: 'session-a' }, url: `http://127.0.0.1:${server.address().port}`, auth: 'Basic test', promptID: 'msg-current', promptEpoch: 1 });
-  const running = engine.listen(); await engine.eventStream.ready;
+  const running = engine.listen();
+  // Oprydningen er på plads, før noget kan fejle. Ellers holder serveren testprocessen i live for altid.
   t.after(async () => { await engine.close(); await running; server.closeAllConnections(); await new Promise(r => server.close(r)); });
+  await engine.eventStream.ready;
   const emit = event => streams.at(-1).write('data: ' + JSON.stringify(event) + '\n\n');
-  return { engine, events, calls, streams, state, emit, running };
+  // Et hjerteslag, som motoren har modtaget, viser, at forbindelsen er oppe og leverer hændelser.
+  const heartbeat = async () => {
+    const received = () => events.filter(e => e.type === 'server.heartbeat').length, before = received();
+    emit({ type: 'server.heartbeat', properties: {} }); await waitFor(() => received() > before);
+  };
+  return { engine, events, calls, streams, state, emit, heartbeat, goIdle, running };
 }
 test('event loss reconnects the same session and restores missed text, tool, usage, question and permission without POST', async t => {
   const f = await fixture(t);
@@ -64,7 +83,7 @@ test('compaction after recovery waits for its own HTTP completion, not an old as
   f.streams[0].destroy(); await waitFor(() => f.events.some(e => e.type === 'engine.recovery' && e.recovery.phase === 'recovered'));
   const request = f.engine.request.bind(f.engine); let release, finished = false;
   f.engine.request = (url, ...args) => url.endsWith('/summarize') ? new Promise(resolve => { release = resolve; }) : request(url, ...args);
-  const pending = f.engine.summarize({ timeout: 1000 }).then(result => { finished = true; return result; });
+  const pending = f.engine.summarize({ timeout: 10_000 }).then(result => { finished = true; return result; });
   await f.engine.eventStream.settle(); assert.equal(finished, false);
   const before = f.events.length;
   await f.engine.eventStream.deliver({ type: 'message.part.updated', properties: { part: { id: 'summary-step', sessionID: 'session-a', messageID: 'summary-assistant', type: 'step-finish', tokens: { input: 20, output: 5 } } } });
@@ -72,8 +91,9 @@ test('compaction after recovery waits for its own HTTP completion, not an old as
   release(true); assert.equal(await pending, true); assert.equal(f.engine.compaction, null);
   assert.equal(f.events.at(-1).type, 'session.idle'); assert.equal(f.events.at(-1).compacting, true);
 });
-test('silent event connection is detected and Stop cancels recovery', async t => {
-  const f = await fixture(t, { idleLimit: 40, delays: [100, 100] });
+test('silent event connection is detected and Stop cancels recovery', { timeout: 30_000 }, async t => {
+  // Pausen før et nyt forsøg er længere end prøvens tidsgrænse. Afbryder Stop den ikke, når f.running ikke at slutte.
+  const f = await fixture(t, { delays: [40_000] }); await f.heartbeat(); f.goIdle();
   await waitFor(() => f.events.some(e => e.type === 'engine.recovery'));
   await f.engine.abort(); await f.running; await delay(140);
   assert.equal(f.streams.length, 1); assert.equal(f.events.some(e => e.type === 'engine.error'), false);
@@ -179,8 +199,11 @@ test('ACK reconciliation cannot retire newer permissions or questions delivered 
   assert.ok(f.calls.every(c => c.method === 'GET'));
 });
 
-test('exhausted event reconnects stop once without sending another prompt or tool action', async t => {
-  const f = await fixture(t, { idleLimit: 25, delays: [1, 2] });
+test('exhausted event reconnects stop once without sending another prompt or tool action', { timeout: 30_000 }, async t => {
+  const f = await fixture(t, { delays: [1, 2] }); await f.heartbeat(); f.goIdle();
+  // Begge nye forbindelser bliver genoprettet helt og derefter stille.
+  const recovered = () => f.events.filter(e => e.type === 'engine.recovery' && e.recovery.phase === 'recovered').length;
+  for (const n of [1, 2]) { await waitFor(() => recovered() === n); f.goIdle(); }
   await waitFor(() => f.events.some(e => e.type === 'engine.error'));
   await f.running;
   assert.equal(f.streams.length, 3); assert.equal(f.engine.active, false); assert.equal(f.engine.pending.size, 0);
@@ -189,12 +212,12 @@ test('exhausted event reconnects stop once without sending another prompt or too
 });
 
 test('hver forbindelse, der har virket, får sit eget budget: den fjerde afbrydelse efter tre genoprettelser stopper ikke opgaven (#58)', async t => {
-  const f = await fixture(t, { delays: [2, 4, 6], idleLimit: 5000 });
+  const f = await fixture(t, { delays: [2, 4, 6] });
   for (let n = 1; n <= 5; n++) {
     const before = f.events.filter(e => e.type === 'engine.recovery' && e.recovery.phase === 'recovered').length;
     f.streams.at(-1).destroy();
     await waitFor(() => f.events.filter(e => e.type === 'engine.recovery' && e.recovery.phase === 'recovered').length > before);
-    f.emit({ type: 'server.heartbeat', properties: {} }); await new Promise(resolve => setTimeout(resolve, 30)); // en levende strøm leverer hændelser
+    await f.heartbeat(); // en levende strøm leverer hændelser
   }
   assert.equal(f.events.some(e => e.type === 'engine.error'), false, 'opgaven må ikke stoppes af en forbindelse, der er genoprettet hver gang');
   assert.equal(f.engine.active, true);
