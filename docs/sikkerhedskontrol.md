@@ -49,6 +49,12 @@ JavaScript-analysen genfinder de to eksisterende fund i `desktop/tests/pages.tes
 
 Dependabot-konfigurationen er valideret mod skemaet og de faktiske manifester og låsefiler. Grupperingen er endnu ikke observeret på GitHub, da konfigurationen fortsat ligger som en lokal ændring. Alle fire versionerede bygge- og udgivelsesworkflows er kontrolleret og har kun manuel start.
 
+## Observeret, 22. december 2026
+
+GitHubs afhængighedsgraf læser `package.json`, `desktop/package.json`, `desktop/package-lock.json` og de fire workflows, men ikke `npm-shrinkwrap.json`. Terminalpakkens 44 låste pakker giver derfor ingen Dependabot-advarsler. Hullerne i `cross-spawn` og `node-forge`, som gav advarsler i `desktop`, stod også i terminalpakken uden advarsel. `npm audit` viste desuden et kritisk hul i `cross-spawn` (GHSA-ghv9-86vm-4v8m), som ikke havde en advarsel i noget af træerne.
+
+Kør derfor `npm audit` i både roden og `desktop/`, når afhængigheder gennemgås, og regn ikke med advarslerne alene.
+
 ## Kilder
 
 - [GitHub: Dependabots konfiguration](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)

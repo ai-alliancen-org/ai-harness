@@ -1,8 +1,22 @@
 # Teststatus før invitation
 
-Senest kontrolleret 25. november 2026. Afsnittene er daterede, så tidligere begrænsninger kan læses i deres sammenhæng. Dette er status for den aktuelle arbejdsmappe, ikke en erklæring om, at alle installationsfiler eller modeller er klar. Særskilt godkendte Git-handlinger, udgivelser og GitHub-kørsler fremgår af de enkelte afsnit.
+Senest kontrolleret 22. december 2026. Afsnittene er daterede, så tidligere begrænsninger kan læses i deres sammenhæng. Dette er status for den aktuelle arbejdsmappe, ikke en erklæring om, at alle installationsfiler eller modeller er klar. Særskilt godkendte Git-handlinger, udgivelser og GitHub-kørsler fremgår af de enkelte afsnit.
 
 [Gennemgangen før offentlig beta](offentliggoerelse.md) samler historik- og logkontrol samt de lokale prøver af README, hjemmeside og udgivelseskontrol. Den offentliggør ikke appen og ændrer ikke installationsstatus nedenfor.
+
+## Afhængigheder på main: advarsler og mindre opdateringer · 22. december 2026
+
+Niveau: *enhedsprøvet* og *pakket lokalt uden signatur* på macOS 27.2, Apple Silicon. Ingen Electron-kørsel, intet GitHub-workflow og ingen udgivelse. Begrundelserne står i `decisions.md`, «Afhængigheder på main».
+
+- **Udgangspunkt:** 24 åbne Dependabot-advarsler på `main` (`0eb6637`), alle i `desktop/package-lock.json`: `tar` 19, `cross-spawn` 2, `minimatch` 2 og `node-forge` 1. Syv mere var automatisk afvist af GitHub (`tar` 4, `semver` 2 og `plist` 1). `npm audit` gav 16 fund i `desktop` og 5 i roden.
+- **Rettede versioner:** `cross-spawn` 7.1.2 og `node-forge` 1.4.5 i både desktop og CLI. Kun i desktop: `tar` 8.1.9, `minimatch` 11.0.13, `semver` 7.8.6, `plist` 5.2.2 og `node-gyp` 13.2.0. De ældre `minimatch` 3 og 5 og `semver` 5 og 6 er ikke ramt.
+- **Mindre opdateringer (#63 og #65):** `@anthropic-ai/sandbox-runtime` 0.0.83, `pdfjs-dist` 6.5.438, `semver` 7.8.6 og `playwright` 1.65.1. OpenCode er sit eget trin.
+- **Låsefilerne:** ingen installeret kopi ligger i et versionsområde fra de 31 advarsler, i noget af træerne. Samme kontrol på `main` finder 34. `npm audit` giver 0 i begge træer, og `npm ls` har ingen ugyldige versioner.
+- **Før og efter:** samme kørsel på den urørte `main` og på ændringen. Desktop 1.618 af 1.618 før og 1.619 af 1.619 efter (én ny prøve). CLI 120 bestået og 4 sprunget over begge gange (den tilvalgte macOS Nøglering-prøve og tre Windows-prøver).
+- **Ny prøve i `dependency-security.test.cjs`:** pakkeværktøjet finder de rettede versioner og kan oprette og udpakke et arkiv med `tar` 8 på samme måde, som electron-builder gør. `tarball.test.cjs` kontrollerer også `cross-spawn` i den installerede CLI-pakke. Filens fem prøver består desuden på Node 22.12.0.
+- **Pakning:** den urørte `main` og ændringen er pakket hver for sig i isolerede kopier (electron-builder 26.18.0, arm64, dmg og zip, uden signatur og uden det trin, der kræver committet kildekode). Appen har de samme filer undtagen i `cross-spawn`, `node-forge`, `pdfjs-dist`, `sandbox-runtime`, `semver` og `package.json`. De tre værktøjsarkiver, electron-builder henter, giver de samme 615 filer med samme indhold og rettigheder med `tar` 7 og `tar` 8.
+
+**Ikke prøvet.** Appen i Electron, `playwright` 1.65.1 (bruges kun af Electron-prøverne), signering og notarisering med `plist` 5, Windows, Linux, Intel-Mac og GitHub-workflows. Advarslerne på GitHub lukker først, når ændringen er flettet til `main`.
 
 ## Beta 5: forhåndsvisningens nøgle · 25. november 2026
 
