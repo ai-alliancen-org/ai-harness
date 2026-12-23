@@ -661,7 +661,7 @@ Certifikaterne gælder kun i få dage, og Microsoft fornyer dem. Hver signatur f
 
 Forløbet er prøvet på en Mac. Workflowet **Byg testpakker** bygger fortsat usignerede Windows-pakker.
 
-En signatur viser, hvem der har udgivet filen. SmartScreen kan stadig advare, indtil filen er hentet nok gange. En signeret pakke er endnu ikke installeret, startet eller opdateret på Windows.
+En signatur viser, hvem der har udgivet filen. SmartScreen kan stadig advare, indtil filen er hentet nok gange. En signeret pakke er installeret, startet og opdateret på GitHubs Windows-maskine, men endnu ikke på en almindelig Windows-pc.
 
 ### Faktisk afprøvning · 25. september 2026
 

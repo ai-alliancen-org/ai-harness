@@ -1,8 +1,21 @@
 # Teststatus før invitation
 
-Senest kontrolleret 23. december 2026. Afsnittene er daterede, så tidligere begrænsninger kan læses i deres sammenhæng. Dette er status for den aktuelle arbejdsmappe, ikke en erklæring om, at alle installationsfiler eller modeller er klar. Særskilt godkendte Git-handlinger, udgivelser og GitHub-kørsler fremgår af de enkelte afsnit.
+Senest kontrolleret 24. december 2026. Afsnittene er daterede, så tidligere begrænsninger kan læses i deres sammenhæng. Dette er status for den aktuelle arbejdsmappe, ikke en erklæring om, at alle installationsfiler eller modeller er klar. Særskilt godkendte Git-handlinger, udgivelser og GitHub-kørsler fremgår af de enkelte afsnit.
 
 [Gennemgangen før offentlig beta](offentliggoerelse.md) samler historik- og logkontrol samt de lokale prøver af README, hjemmeside og udgivelseskontrol. Den offentliggør ikke appen og ændrer ikke installationsstatus nedenfor.
+
+## Signeret Windows-pakke prøvet på Windows · 24. december 2026
+
+Niveau: *kørt mod rigtigt materiale* på GitHubs Windows-maskine (Windows Server 2025, x64) i [kørsel 51459309834](https://github.com/ai-alliancen-org/ai-harness/actions/runs/51459309834). Pakken er bygget og signeret på en Mac fra det committede `19cd088` med Electron 44.13.3 og OpenCode 1.19.6. Den har samme versionsnummer som den offentlige 0.7.0-beta.4, men er kun lavet til prøven og er ikke udgivet. Kørslen brugte en midlertidig gren og en skjult kladde, og begge er slettet.
+
+- **Pakken:** `verify-package-source.cjs` godkender 163 appfiler, 34 profilfiler og 2.425 værktøjsfiler mod `19cd088`. Installationsfilen er pakket ud, og alle 6.235 filer er byte for byte de kontrollerede. SHA-256 er `6f02fc36014ed227bf68e69d148cb0292fe288c2ebec8c566a3c3382d68920cc`.
+- **Signaturen:** Windows godkender installationsfilen, `Aura.exe`, afinstallationsprogrammet og `elevate.exe`. Alle fire er signeret af `komplai ApS` og har tidsstempel. `signtool verify /pa` godkender også installationsfilen.
+- **Installation:** stille installation for den aktuelle bruger, genveje på skrivebordet og i Start-menuen, start fra Start-menuen, lukning og afinstallation. `verify-package.cjs` består mod den installerede app: OpenCode, Git, Node og npm fra pakken svarer med de rigtige versioner, og et nyt projekt vises i forhåndsvisningen.
+- **Opdatering fra den offentlige 0.7.0-beta.2:** `verify-windows-nsis-upgrade.cjs` består både med installationsfilen og gennem appens egen opdatering. Projekt, krypteret nøgle, design og kladde er bevaret, og appen genstarter ikke, mens en opgave er markeret som i gang.
+- **To Mac-filer følger med i Windows-pakken**, fordi den bygges på en Mac: `@napi-rs/canvas-darwin-arm64` (28 MB udpakket) og `@msgpackr-extract/msgpackr-extract-darwin-arm64` (56 KB). Windows kan ikke bruge dem. PDF-læseren skal bruge den første til optegning, men udtrækker tekst uden den. Det er prøvet på en Mac med pakkens egne filer.
+- **Udgivernavnet** i Windows' liste over installerede apps er AI Alliancen fra `package.json`. Signaturen viser komplai ApS.
+
+**Ikke prøvet.** En almindelig Windows-pc med Windows 10 eller 11, SmartScreen, den synlige installationsguide, en bruger uden administratorrettigheder, automatisk genåbning efter opdatering, en opgave med en model og Windows ARM64. Opdateringen kontrollerer stadig ikke udgiveren.
 
 ## Byggeworkflowet på macOS 15 · 23. december 2026
 
