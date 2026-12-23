@@ -4,6 +4,22 @@ Senest kontrolleret 23. december 2026. Afsnittene er daterede, så tidligere beg
 
 [Gennemgangen før offentlig beta](offentliggoerelse.md) samler historik- og logkontrol samt de lokale prøver af README, hjemmeside og udgivelseskontrol. Den offentliggør ikke appen og ændrer ikke installationsstatus nedenfor.
 
+## Electron 44.13.3 · 23. december 2026
+
+Niveau: *kørt mod rigtigt materiale* (rigtig Electron fra kildekoden, OpenCode 1.19.6 og en kontrolleret lokal modelserver) og *pakket lokalt uden signatur* på macOS 27.2, Apple Silicon. Intet GitHub-workflow og ingen udgivelse. Valgene står i `decisions.md`, «Electron 44.13.3».
+
+- **Versionen** er løftet fra 44.9.1 til 44.13.3 i `desktop/package.json` og `desktop/package-lock.json`. Ingen andre pakker og ingen appkode er ændret. Chromium går fra 152.0.7977.167 til 152.0.7977.169 og den indbyggede Node fra 24.22.0 til 24.24.0.
+- **Låsefilerne:** `npm audit` giver 0 i begge træer, og `npm audit signatures` godkender 308 pakker i `desktop`. Electrons arkiv til Apple Silicon passer med kontrolsummen i npm-pakken.
+- **Suiterne:** desktop 1.619 af 1.619. CLI 120 bestået, ingen fejlede, og 4 er sprunget over som før.
+- **Desktoptallet er fra anden kørsel.** Under den første var låget lukket, og Mac'en sov i omkring 35 af de 40 minutter. Fem prøver i `m3-opencode-real`, `network-integration` og `network-journal` fejlede eller blev afbrudt på tid. De tre filer bestod alene bagefter. Ingen prøve i suiten indlæser Electron.
+- **I appen:** syv forløb er kørt én gang hver, og alle bestod: `test:desktop`, `test:chat`, `test:approvals`, `test:approval-cards`, `test:materials`, `test:network-report` og `test:key-window`. De dækker start og genstart, plan og bygning, godkendelser, forhåndsvisning, vedhæftninger, netværksrapporten og nøglevinduet.
+- **Pakkerne, der blev opdateret i #69 og #70, er dermed også prøvet i appen.** `playwright` 1.65.1 styrede alle forløbene, `pdfjs-dist` 6.5.438 læste en PDF som tekst med sidetal, og OpenCode 1.19.6 kørte plan og bygning med testmodellen. Et nyt projekt gennemførte 26 trin, heraf fem kommandoer, uden et godkendelseskort. På macOS tillader Aura kun det, når kommandoerne kører i sandkassen fra `sandbox-runtime` 0.0.83.
+- **Web Workers i en statisk forhåndsvisning** er prøvet med et lille script uden for repoet, fordi ingen prøve i repoet dækker dem. Både en almindelig worker og en modulworker kunne hente projektets egne filer. De kunne ikke nå appens egne sider, en anden forhåndsvisnings adresse eller en lokal testserver, som ikke fik et eneste kald. Auras filter så alle otte kald til projektets egen adresse og lod dem passere.
+- **macOS kan spørge om nøgleringen igen.** Under `test:chat`, det første forløb, der gemmer en nøgle, kom macOS' adgangsdialog frem i omkring 12 sekunder. For macOS er den nye Electron et andet program end den gamle. Bliver dialogen ikke besvaret, løber prøven tør for tid.
+- **Pakning:** appen er pakket uden signatur til Apple Silicon (dmg og zip) oven på `4f7915d`. Pakningen kræver committede filer, så det skete fra en midlertidig lokal commit, som er fjernet igen. Pakken indeholder Electron 44.13.3, OpenCode 1.19.6, Node 22.23.3 og Git 2.53.0. `test:package` åbnede den pakkede app én gang og bestod. Kontrollen af `app.asar` (`EnableEmbeddedAsarIntegrityValidation`) er slået fra i pakken.
+
+**Ikke prøvet.** Signering og notarisering, Windows, Linux, Intel-Mac, GitHub-workflows og `test:preview-edit` (rettelser i forhåndsvisningen med React og Astro).
+
 ## Signering af Windows-pakken · 23. december 2026
 
 Niveau: *kørt mod rigtigt materiale* (en hel Windows x64-pakke og Microsofts signeringstjeneste) på macOS 27.2, Apple Silicon. Intet er startet på Windows, og intet er udgivet. Valgene står i `decisions.md`, «Windows-pakken kan signeres», og fremgangsmåden i `desktop/README.md`, «Windows-signering».
