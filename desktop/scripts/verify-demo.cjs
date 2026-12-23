@@ -28,6 +28,7 @@ const { auditUI } = require('./ui-audit.cjs');
     app = await electron.launch({ executablePath, args: [...(bundle ? [] : [path.join(__dirname, '..')]), '--user-data-dir=' + path.join(root, 'appdata')], env: { ...process.env, ELECTRON_RUN_AS_NODE: undefined } });
     await helpers.isolateDocuments(app, path.join(root, 'Dokumenter'));
     page = await app.firstWindow(); page.setDefaultTimeout(20000); page.on('pageerror', e => errors.push(e.message));
+    await page.locator('#welcome-build').waitFor({ state: 'attached' });
     await page.waitForFunction(() => !document.querySelector('#welcome-build').disabled);
     await app.evaluate(() => { global.demoExternalRequests = 0; global.fetch = async url => { if (String(url) === 'http://127.0.0.1:11434/api/tags') return new Response(JSON.stringify({ models: [] })); global.demoExternalRequests++; throw Error('Demo-prøven tillader ingen ekstern forbindelse'); }; });
     await snapshot('velkomst', '#welcome-dialog');
