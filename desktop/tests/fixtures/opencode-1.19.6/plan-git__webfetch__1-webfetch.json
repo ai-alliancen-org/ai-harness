@@ -1,0 +1,89 @@
+{
+ "opencode": "1.19.6",
+ "aura": "0eb6637+ændringer",
+ "scenario": "plan-git",
+ "outcome": "idle",
+ "case": "webfetch",
+ "askIndex": 1,
+ "asksInStep": 1,
+ "layout": {
+  "mode": "plan",
+  "git": true,
+  "copy": false,
+  "model": "kontraktmodel",
+  "worktree": "${ROOT}",
+  "directory": "${ROOT}"
+ },
+ "sequence": [
+  "del:pending",
+  "spørg:webfetch",
+  "del:running",
+  "svar:once",
+  "del:completed"
+ ],
+ "request": {
+  "id": "per_29ea05a820017OdQofovs96utA",
+  "sessionID": "ses_d615fb26dffenuXDDuCWxuqhpv",
+  "permission": "webfetch",
+  "patterns": [
+   "http://127.0.0.1:56292/side"
+  ],
+  "metadata": {
+   "url": "http://127.0.0.1:56292/side",
+   "format": "text"
+  },
+  "always": [
+   "*"
+  ],
+  "tool": {
+   "messageID": "msg_29ea05a6e001rCp8F8OKixBfJu",
+   "callID": "kald-8-0"
+  }
+ },
+ "toolPartAtAsk": {
+  "status": "pending",
+  "tool": "webfetch",
+  "input": {}
+ },
+ "policyInput": {
+  "id": "per_29ea05a820017OdQofovs96utA",
+  "sessionID": "ses_d615fb26dffenuXDDuCWxuqhpv",
+  "permission": "webfetch",
+  "patterns": [
+   "http://127.0.0.1:56292/side"
+  ],
+  "metadata": {
+   "url": "http://127.0.0.1:56292/side",
+   "format": "text"
+  },
+  "always": [
+   "*"
+  ],
+  "tool": {
+   "messageID": "msg_29ea05a6e001rCp8F8OKixBfJu",
+   "callID": "kald-8-0"
+  },
+  "toolInput": {
+   "tool": "webfetch",
+   "input": {}
+  }
+ },
+ "recordedAura": {
+  "allowed": false,
+  "source": null,
+  "label": "Hjemmeside: http://127.0.0.1:56292",
+  "target": "http://127.0.0.1:56292",
+  "match": {
+   "kind": "webfetch",
+   "origin": "http://127.0.0.1:56292"
+  },
+  "persistable": true,
+  "projectFile": false,
+  "scratch": false,
+  "folder": null,
+  "blockedMode": false
+ },
+ "toolResult": [
+  "Lokal side til webfetch-prøven.\n"
+ ]
+}

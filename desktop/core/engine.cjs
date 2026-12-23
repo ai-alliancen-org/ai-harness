@@ -11,7 +11,7 @@ const { EngineEvents } = require('./engine-events.cjs');
 const engineSecrets = require('./engine-secrets.cjs');
 const { setTimeout: delay } = require('node:timers/promises');
 // Skal svare til opencode i runtime-lock.json. En unit-test holder de to ens, så motoren ikke afvises af sin egen version.
-const VERSION = '1.19.5';
+const VERSION = '1.19.6';
 
 // Første opstart kan være langsom, fordi macOS eller et antivirusprogram kontrollerer motoren, før den må køre.
 const VERSION_CHECK_MS = 120000;

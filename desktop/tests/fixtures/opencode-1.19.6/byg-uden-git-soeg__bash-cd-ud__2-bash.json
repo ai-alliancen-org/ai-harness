@@ -1,0 +1,99 @@
+{
+ "opencode": "1.19.6",
+ "aura": "0eb6637+ændringer",
+ "scenario": "byg-uden-git-soeg",
+ "outcome": "idle",
+ "case": "bash-cd-ud",
+ "askIndex": 2,
+ "asksInStep": 2,
+ "layout": {
+  "mode": "build",
+  "git": false,
+  "copy": false,
+  "model": "kontraktmodel",
+  "worktree": "/",
+  "directory": "${ROOT}"
+ },
+ "sequence": [
+  "del:pending",
+  "del:running",
+  "spørg:external_directory",
+  "svar:once",
+  "spørg:bash",
+  "svar:once",
+  "del:running",
+  "del:completed"
+ ],
+ "request": {
+  "id": "per_29ea0431f002TBq0pJJwYHgtUT",
+  "sessionID": "ses_d615fccd4ffe1oUXMoM39np5aI",
+  "permission": "bash",
+  "patterns": [
+   "ls"
+  ],
+  "metadata": {
+   "command": "cd .. && ls"
+  },
+  "always": [
+   "ls *"
+  ],
+  "tool": {
+   "messageID": "msg_29ea042e9001S8xACtUAZnqLh3",
+   "callID": "kald-17-0"
+  }
+ },
+ "toolPartAtAsk": {
+  "status": "running",
+  "tool": "bash",
+  "input": {
+   "command": "cd .. && ls",
+   "description": "Går et niveau op"
+  }
+ },
+ "policyInput": {
+  "id": "per_29ea0431f002TBq0pJJwYHgtUT",
+  "sessionID": "ses_d615fccd4ffe1oUXMoM39np5aI",
+  "permission": "bash",
+  "patterns": [
+   "ls"
+  ],
+  "metadata": {
+   "command": "cd .. && ls"
+  },
+  "always": [
+   "ls *"
+  ],
+  "tool": {
+   "messageID": "msg_29ea042e9001S8xACtUAZnqLh3",
+   "callID": "kald-17-0"
+  },
+  "toolInput": {
+   "command": "cd .. && ls",
+   "description": "Går et niveau op",
+   "tool": "bash",
+   "input": {
+    "command": "cd .. && ls",
+    "description": "Går et niveau op"
+   }
+  }
+ },
+ "recordedAura": {
+  "allowed": false,
+  "source": null,
+  "label": "Kommando: cd .. && ls",
+  "target": "cd .. && ls",
+  "match": {
+   "kind": "bash",
+   "command": "cd .. && ls",
+   "cwd": "${ROOT}"
+  },
+  "persistable": false,
+  "projectFile": false,
+  "scratch": false,
+  "folder": null,
+  "blockedMode": false
+ },
+ "toolResult": [
+  "ekstern\nprojekt\n"
+ ]
+}

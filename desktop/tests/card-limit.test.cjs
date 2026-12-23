@@ -1,5 +1,5 @@
 // Ende-til-ende-prøve for kortene (årsag 13): en typisk byggeopgave i et nyt projekt må højst give fem godkendelseskort. Forespørgslerne er
-// de rigtige, optagne fra OpenCode 1.19.5 (VERSION); Aura afgør dem med de standarder, et nyt projekt får (beslutning for beta 2).
+// de rigtige, optagne fra den OpenCode, Aura starter (VERSION); Aura afgør dem med de standarder, et nyt projekt får (beslutning for beta 2).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
@@ -90,7 +90,7 @@ test('uden standarderne ville det lange forløb give mange flere kort (vagten ka
 // Kortsamlingen (brugerens beslutning 10. november 2026, afløser «højst fem kort pr. opgave» i docs/decisions.md): et projekt uden automatik,
 // fx et åbnet eller ældre projekt, får det lange forløb ad den rigtige vej gennem ChatSession. Efter fem kort spørger Aura én gang, om resten af
 // opgaven må fortsætte i projektmappen. Efter et ja kommer kun kort for det, samlingen ikke dækker: her kommandoer uden sandkasse og en læsning
-// uden for projektet. Motoren er falsk og husker kun svarene; forespørgslerne er de optagne fra OpenCode 1.19.5.
+// uden for projektet. Motoren er falsk og husker kun svarene; forespørgslerne er de optagne (FIXTURES).
 test('et projekt uden automatik: fem kort, så ét spørgsmål om resten af opgaven, og efter ja kun kort uden for projektmappen', async t => {
   const { WorkspaceRegistry } = require('../core/workspaces.cjs'), sandbox = require('../core/command-sandbox.cjs');
   const directory = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'aura-kortgraense-samling-'))), events = [];

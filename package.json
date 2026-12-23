@@ -8,7 +8,7 @@
   "engines": { "node": ">=22.12.0" },
   "dependencies": {
     "@anthropic-ai/sandbox-runtime": "0.0.83",
-    "@opencode-ai/plugin": "1.19.5"
+    "@opencode-ai/plugin": "1.19.6"
   },
   "overrides": {
     "effect": "4.0.0-beta.103",
@@ -18,14 +18,14 @@
     "cross-spawn": "7.1.2"
   },
   "optionalDependencies": {
-    "opencode-darwin-arm64": "1.19.5",
-    "opencode-darwin-x64-baseline": "1.19.5",
-    "opencode-windows-arm64": "1.19.5",
-    "opencode-windows-x64-baseline": "1.19.5",
-    "opencode-linux-arm64": "1.19.5",
-    "opencode-linux-arm64-musl": "1.19.5",
-    "opencode-linux-x64-baseline": "1.19.5",
-    "opencode-linux-x64-baseline-musl": "1.19.5"
+    "opencode-darwin-arm64": "1.19.6",
+    "opencode-darwin-x64-baseline": "1.19.6",
+    "opencode-windows-arm64": "1.19.6",
+    "opencode-windows-x64-baseline": "1.19.6",
+    "opencode-linux-arm64": "1.19.6",
+    "opencode-linux-arm64-musl": "1.19.6",
+    "opencode-linux-x64-baseline": "1.19.6",
+    "opencode-linux-x64-baseline-musl": "1.19.6"
   },
   "files": ["npm-shrinkwrap.json", "cli/*.cjs", "cli/*.md", "desktop/core/*.cjs", "desktop/core/*.mjs", "desktop/ui/approval-view.js", "desktop/ui/conversation-mode.js", "desktop/ui/plan-view.js", "desktop/runtime-lock.json", "profiles/", "scripts/harness.cjs", "LICENSE"],
   "scripts": {

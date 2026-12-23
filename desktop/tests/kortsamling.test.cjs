@@ -2,7 +2,7 @@
 // opgaven må fortsætte i projektmappen. Projektmappen dækker det, projektets automatik dækker: filændringer og søgning i projektet og
 // kommandoer, der kører i sandkassen. Beskyttede filer, mapper uden for projektet, kommandoer uden sandkasse, nettet og udgivelse spørger
 // stadig. Prøverne går ad den rigtige vej gennem ChatSession (permissionAsked og reply) med den rigtige ApprovalsPolicy og det rigtige lager
-// og med forespørgsler optaget fra OpenCode 1.19.5. Kun motoren er falsk: den husker svarene.
+// og med forespørgsler optaget fra den OpenCode, Aura starter (VERSION). Kun motoren er falsk: den husker svarene.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');

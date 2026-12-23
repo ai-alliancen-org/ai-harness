@@ -1,0 +1,102 @@
+{
+ "opencode": "1.19.6",
+ "aura": "0eb6637+ændringer",
+ "scenario": "byg-git-soeg",
+ "outcome": "idle",
+ "case": "glob-sti-ude",
+ "askIndex": 1,
+ "asksInStep": 1,
+ "layout": {
+  "mode": "build",
+  "git": true,
+  "copy": false,
+  "model": "kontraktmodel",
+  "worktree": "${ROOT}",
+  "directory": "${ROOT}"
+ },
+ "sequence": [
+  "del:pending",
+  "del:running",
+  "spørg:external_directory",
+  "svar:once",
+  "del:completed"
+ ],
+ "request": {
+  "id": "per_29ef6de9f001V5pkJxCHpcnx1x",
+  "sessionID": "ses_d6109303fffe2c8I49pFddtn5l",
+  "permission": "external_directory",
+  "patterns": [
+   "${OUTSIDE}/*"
+  ],
+  "metadata": {
+   "filepath": "${OUTSIDE}",
+   "parentDir": "${OUTSIDE}"
+  },
+  "always": [
+   "${OUTSIDE}/*"
+  ],
+  "tool": {
+   "messageID": "msg_29ef6de85001MJaIuCpESUm2Qt",
+   "callID": "kald-9-0"
+  }
+ },
+ "toolPartAtAsk": {
+  "status": "running",
+  "tool": "glob",
+  "input": {
+   "pattern": "*",
+   "path": "${OUTSIDE}"
+  }
+ },
+ "policyInput": {
+  "id": "per_29ef6de9f001V5pkJxCHpcnx1x",
+  "sessionID": "ses_d6109303fffe2c8I49pFddtn5l",
+  "permission": "external_directory",
+  "patterns": [
+   "${OUTSIDE}/*"
+  ],
+  "metadata": {
+   "filepath": "${OUTSIDE}",
+   "parentDir": "${OUTSIDE}"
+  },
+  "always": [
+   "${OUTSIDE}/*"
+  ],
+  "tool": {
+   "messageID": "msg_29ef6de85001MJaIuCpESUm2Qt",
+   "callID": "kald-9-0"
+  },
+  "toolInput": {
+   "pattern": "*",
+   "path": "${OUTSIDE}",
+   "tool": "glob",
+   "input": {
+    "pattern": "*",
+    "path": "${OUTSIDE}"
+   }
+  }
+ },
+ "recordedAura": {
+  "allowed": false,
+  "source": null,
+  "label": "Mappeadgang: ${OUTSIDE}/*",
+  "target": "${OUTSIDE}/*",
+  "match": {
+   "kind": "external_directory",
+   "targets": [
+    {
+     "path": "${OUTSIDE}",
+     "subtree": true
+    }
+   ]
+  },
+  "persistable": true,
+  "projectFile": false,
+  "scratch": false,
+  "folder": "${OUTSIDE}",
+  "blockedMode": false
+ },
+ "toolResult": [
+  "${OUTSIDE}/fil.txt\n${OUTSIDE}/fil2.txt"
+ ]
+}

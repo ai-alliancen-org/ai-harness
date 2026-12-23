@@ -6,7 +6,7 @@
 
 - API-nøgler gemmes i computerens nøglering: macOS Nøglering, DPAPI gennem PowerShell på Windows og en nøgletjeneste gennem `secret-tool` (libsecret) på Linux. Adgangssætningen bruges kun som reserve, når nøgleringen ikke kan bruges, og CLI'en siger det.
 - Nøgler fra 0.2.0-beta.6 ligger i adgangssætningslageret. Første gang en sådan forbindelse bruges, beder CLI'en om den gamle adgangssætning og flytter alle gamle nøgler til nøgleringen. Når de er flyttet, bruges adgangssætningen ikke mere; ved en forkert adgangssætning flyttes intet, og CLI'en spørger igen næste gang. `aura login` tilbyder også at flytte dem med valgene **Flyt nu (anbefalet)** og **Ikke nu**. Har man glemt adgangssætningen, fjernes de gamle forbindelser med `aura logout`.
-- OpenCode-motoren er 1.19.5.
+- OpenCode-motoren er 1.19.6.
 - Motorens adgangskode og gatewayens midlertidige nøgle står ikke længere i motorens miljø, når motoren er startet, så andre programmer ikke kan læse dem med `ps eww`. Lykkes det ikke på macOS, startes opgaven ikke. På Linux prøves det samme, men CLI'en er ikke afprøvet dér. På Windows står nøglerne stadig i motorens miljø.
 - Komplai er ikke et AI-valg i terminalen. En gammel Komplai-forbindelse kan kun fjernes med `aura logout`. Kan dens nøgle ikke læses, fjernes den efter et ja kun fra Aura, og adgangen kan tilbagekaldes i Komplai.
 - **AI på min computer** gemmer Ollamas egen adresse, også når den er skrevet med `/v1`.
@@ -26,7 +26,7 @@ node ./package/cli/aura.cjs doctor
 node ./package/cli/aura.cjs login
 ```
 
-`tar` opretter undermappen `package`. De samme kommandoer bruges i shell og PowerShell. Node, npm, Git og `tar` skal være installeret; nøgler indtastes i CLI'ens skjulte felt. Ingen global npm-installation eller npm-genereret PowerShell-wrapper er nødvendig. `doctor` skal finde den låste OpenCode 1.19.5; stop ved fejl.
+`tar` opretter undermappen `package`. De samme kommandoer bruges i shell og PowerShell. Node, npm, Git og `tar` skal være installeret; nøgler indtastes i CLI'ens skjulte felt. Ingen global npm-installation eller npm-genereret PowerShell-wrapper er nødvendig. `doctor` skal finde den låste OpenCode 1.19.6; stop ved fejl.
 
 Åbn et separat projekt med `node ./package/cli/aura.cjs chat "./mit-projekt"`. Efter `/exit` genåbnes projektvalget med:
 
@@ -40,7 +40,7 @@ Ved versionsløftet erstattes alle installations- og startkommandoer i de tre pl
 
 1. Brugeren vælger versionsnummeret. `package.json` og `npm-shrinkwrap.json` får samme version.
 2. Ret filnavnet `aura-harness-VERSION.tgz` i de tre platformsguider. Pakningen afviser gamle filnavne.
-3. Ret OpenCode-versionen i de tre platformsguider til den, `package.json` låser (i dag 1.19.5). En udgivelsespakning afviser guider med en anden version (`guideProblem` i `scripts/cli-release-contract.cjs`); en lokal prøve med `--local` kontrollerer kun filnavnet.
+3. Ret OpenCode-versionen i de tre platformsguider til den, `package.json` låser (i dag 1.19.6). En udgivelsespakning afviser guider med en anden version (`guideProblem` i `scripts/cli-release-contract.cjs`); en lokal prøve med `--local` kontrollerer kun filnavnet.
 4. Erstat afsnittene nedenfor. Linjenumrene passer til de gældende guider, som de står nu.
 5. Erstat `docs/releases/cli-beta.md` med noterne nederst, og skriv afprøvningen efter de prøver, der faktisk er kørt.
 6. Byg og afprøv pakken som beskrevet i `docs/udgivelse-cli.md`, også flytningen af et lager fra 0.2.0-beta.6.
@@ -55,7 +55,7 @@ Linje 3, sidste sætning:
 
 Linje 25, OpenCode-versionen:
 
-> npm henter den fastlåste OpenCode-motor. `doctor` skal finde Node, Git og OpenCode 1.19.5. Stop ved fejl. Vejledningen kræver hverken global installation eller `sudo`. Slå ikke Gatekeeper eller arbejdspladsens kontroller fra for at få pakken til at starte. Terminalpakken er ikke den signerede og notariserede desktopinstallation.
+> npm henter den fastlåste OpenCode-motor. `doctor` skal finde Node, Git og OpenCode 1.19.6. Stop ved fejl. Vejledningen kræver hverken global installation eller `sudo`. Slå ikke Gatekeeper eller arbejdspladsens kontroller fra for at få pakken til at starte. Terminalpakken er ikke den signerede og notariserede desktopinstallation.
 
 Linje 34:
 
@@ -69,7 +69,7 @@ Linje 42:
 
 Linje 33:
 
-> `node ./package/cli/aura.cjs doctor` skal finde Node, Git og OpenCode 1.19.5. Stop ved fejl, og send fejlteksten. Brug ikke en anden tilfældig Aura-pakke som erstatning. Node-kommandoen bruger ingen npm-genereret `.ps1`-fil.
+> `node ./package/cli/aura.cjs doctor` skal finde Node, Git og OpenCode 1.19.6. Stop ved fejl, og send fejlteksten. Brug ikke en anden tilfældig Aura-pakke som erstatning. Node-kommandoen bruger ingen npm-genereret `.ps1`-fil.
 
 Linje 46:
 
@@ -89,7 +89,7 @@ Linje 96, sætningen om nøglering:
 
 ## cli/LINUX.md
 
-Linje 25: `OpenCode 1.18.33` bliver `OpenCode 1.19.5`.
+Linje 25: `OpenCode 1.18.33` bliver `OpenCode 1.19.6`.
 
 Linje 36, de to sidste sætninger:
 
@@ -127,7 +127,7 @@ Linje 96, første to sætninger:
 
 ## Nye udgivelsesnoter til docs/releases/cli-beta.md
 
-> Aura CLI er terminaludgaven til udviklingsmaskiner med Node 22.12 eller nyere, npm og Git. Samme npm-pakke bruges på Windows, Linux og macOS; npm henter den versionslåste OpenCode-motor (1.19.5) til din platform. Pakken indeholder hverken AI-model, kreditter eller Electron-appen.
+> Aura CLI er terminaludgaven til udviklingsmaskiner med Node 22.12 eller nyere, npm og Git. Samme npm-pakke bruges på Windows, Linux og macOS; npm henter den versionslåste OpenCode-motor (1.19.6) til din platform. Pakken indeholder hverken AI-model, kreditter eller Electron-appen.
 >
 > Hent npm-pakken og `SHA256SUMS.txt` fra denne udgivelse. Kontrollér filen, og følg `WINDOWS.md`, `LINUX.md` eller `MACOS.md`. `CLI-RELEASE.json` angiver version og kildecommit. Installationen kræver ingen kloning af repositoryet, global npm-installation eller ændring af PowerShells scriptpolitik.
 >

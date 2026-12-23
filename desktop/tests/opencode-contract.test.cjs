@@ -2,9 +2,9 @@
 // scripts/record-opencode-contract.cjs; README.md i fixturemappen forklarer sæt, pladsholdere og de målte fakta.
 // Del 1 læser kun fixtures og VERSION og består derfor på enhver Aura-kode, indtil der optages igen. Den beskriver, hvad
 // motoren sender og gør, men fixtures er optaget gennem Auras egen opsætning (skrivevagt, beskyttede stier, regler), så nogle
-// påstande beskriver Auras opsætning på optagetidspunktet, og skrives om, når der optages igen. 1.19.5-sættet er optaget på
-// Aura d0c3fca med ucommittede ændringer, og enkelte dele igen på 1cfa7a6 (feltet aura viser hvilke); README.md i mappen forklarer, hvad der adskiller det fra 1.18.33-sættet, og at
-// forskellen er målt som Auras og ikke motorens. En ny OpenCode-version kræver nye optagelser: testen fejler, indtil
+// påstande beskriver Auras opsætning på optagetidspunktet, og skrives om, når der optages igen. README.md i hver fixturemappe
+// siger, hvilken Aura sættet er optaget på, og hvad der adskiller det fra det forrige. 1.19.6-sættet er sammenlignet med 1.19.5 på
+// samme Aura uden forskelle i forespørgslerne. En ny OpenCode-version kræver nye optagelser: testen fejler, indtil
 // fixtures passer til VERSION i core/engine.cjs.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');

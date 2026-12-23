@@ -1,4 +1,4 @@
-// Godkendelseskortet (ui/approvals.js) i en lille falsk DOM med den rigtige ApprovalsPolicy og rigtige OpenCode 1.19.5-forespørgsler.
+// Godkendelseskortet (ui/approvals.js) i en lille falsk DOM med den rigtige ApprovalsPolicy og rigtige forespørgsler fra den låste OpenCode (VERSION).
 // Fund 3, 4, 5, 8 og 15 i gennemgangen af beta 3: kortet skal sige, hvilken fil det gælder, hvor søgningen sker, hvad gentagelsesvagten er,
 // og hvad «Godkend alt» faktisk dækker.
 const { test } = require('node:test');
@@ -10,7 +10,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { ApprovalsPolicy } = require('../core/approvals-policy.cjs');
 const ApprovalView = require('../ui/approval-view.js');
-const FIXTURES = path.join(__dirname, 'fixtures', 'opencode-1.19.5');
+const { VERSION } = require('../core/engine.cjs');
+const FIXTURES = path.join(__dirname, 'fixtures', `opencode-${VERSION}`);
 
 class TextNode { constructor(value) { this.nodeValue = String(value); this.parentNode = null; } get textContent() { return this.nodeValue; } }
 class Element {

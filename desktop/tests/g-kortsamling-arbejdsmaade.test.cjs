@@ -1,7 +1,7 @@
 // Kortsamlingen (brugerens beslutning 10. november 2026, «Byg samlingen») gælder kun, hvor AI'en må arbejde i projektmappen: Byg.
 // I Samtale og Planlæg må et ja til «resten af opgaven» aldrig dække noget, heller ikke en søgning i projektet, som ellers ikke er spærret
 // i de to arbejdsmåder. Skeptikerens fund: !writable(context.mode) i coversProjectFolder var ikke dækket af nogen prøve.
-// Forespørgslen er den rigtige, optaget fra OpenCode 1.19.5 (VERSION).
+// Forespørgslen er den rigtige, optaget fra den OpenCode, Aura starter (VERSION).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');

@@ -1,8 +1,23 @@
 # Teststatus før invitation
 
-Senest kontrolleret 22. december 2026. Afsnittene er daterede, så tidligere begrænsninger kan læses i deres sammenhæng. Dette er status for den aktuelle arbejdsmappe, ikke en erklæring om, at alle installationsfiler eller modeller er klar. Særskilt godkendte Git-handlinger, udgivelser og GitHub-kørsler fremgår af de enkelte afsnit.
+Senest kontrolleret 23. december 2026. Afsnittene er daterede, så tidligere begrænsninger kan læses i deres sammenhæng. Dette er status for den aktuelle arbejdsmappe, ikke en erklæring om, at alle installationsfiler eller modeller er klar. Særskilt godkendte Git-handlinger, udgivelser og GitHub-kørsler fremgår af de enkelte afsnit.
 
 [Gennemgangen før offentlig beta](offentliggoerelse.md) samler historik- og logkontrol samt de lokale prøver af README, hjemmeside og udgivelseskontrol. Den offentliggør ikke appen og ændrer ikke installationsstatus nedenfor.
+
+## Opgradering til OpenCode 1.19.6 · 23. december 2026
+
+Niveau: *kørt mod rigtigt materiale* (den rigtige OpenCode 1.19.6 med en falsk model på 127.0.0.1) på macOS 27.2, Apple Silicon. Ingen Electron-kørsel, intet GitHub-workflow og ingen udgivelse. Valgene står i `decisions.md`, «OpenCode 1.19.6».
+
+- **Versionen** er 1.19.6 i `desktop/core/engine.cjs`, `@opencode-ai/plugin` (roden og `desktop`), rodens otte platformspakker, begge låsefiler og `desktop/runtime-lock.json`. Versionskonstanten er den eneste ændring i produktionskoden.
+- **Arkiverne** til Apple Silicon, Intel-Mac, Windows x64 og Windows ARM er hentet, og kontrolsummerne passer med `runtime-lock.json`. Apple Silicon-binæren melder `1.19.6`, er signeret af samme udvikler som 1.19.5 (`5NZ4Q7NXJ4`) og bygger på samme Bun 1.4.4. `npm run runtime:prepare` består, og `aura doctor` godkender versionen. Licensen er uændret MIT.
+- **Låsefilerne:** `npm audit` giver 0 i begge træer, og `npm audit signatures` godkender 308 pakker i `desktop` og 32 i roden.
+- **Optagelserne:** alle sæt er optaget med både 1.19.5 og 1.19.6 på samme Aura-kode. Forespørgsler, rækkefølge, afgørelser og udfald er ens. Forskellene er tidspunkter, id'er, portnumre og lignende og står i `desktop/tests/fixtures/opencode-1.19.6/README.md`. Kontrakttesten består 20 af 20 på det nye sæt.
+- **Suiterne:** desktop 1.619 af 1.619, heraf 11 af 11 i de tre filer mod den rigtige motor (`g-motorens-noegler-rigtig-motor`, `g-kommando-miljoe-rigtig-motor` og `m3-opencode-real`). CLI 120 bestået, ingen fejlede, og 4 er sprunget over som før.
+- **Desktoptallet er fra anden kørsel.** I den første, på en hårdt belastet Mac, fejlede `timeout` i `network-integration.test.cjs`. Prøven giver gatewayen 50 ms til at vente på udbyderen. Kommer svaret senere, sender gatewayen en almindelig 502 i stedet for at afbryde strømmen, og så fejler prøven. Den indlæser ingen af de opdaterede pakker, og under samme belastning fejlede den i 20 af 150 kørsler på den urørte `main` og i 15 af 150 med ændringen. Prøven er ikke rettet her.
+- **Pakning:** appen er pakket uden signatur på samme måde som nedenfor. Mod pakken med 1.19.5 er 9.221 af 9.229 filer ens. Resten er motoren, plugin- og SDK-pakken og filer med versionsnummeret. Motoren i pakken er byte for byte den kontrollerede og melder `1.19.6`.
+- **Fundet undervejs:** motoren kan miste slutningen af et langt kommandooutput uden at sige det. Med 228 KB output skete det i 3 af 6 kørsler med 1.19.5 og i 3 af 6 med 1.19.6. En optagelse fra 5. november viser det også. Det er ikke rettet.
+
+**Ikke prøvet.** Appen i Electron, signering og notarisering med den nye binær, Windows, Linux, Intel-Mac og GitHub-workflows. Arkiverne til Intel-Mac og Windows er kun kontrolleret, ikke startet.
 
 ## Afhængigheder på main: advarsler og mindre opdateringer · 22. december 2026
 

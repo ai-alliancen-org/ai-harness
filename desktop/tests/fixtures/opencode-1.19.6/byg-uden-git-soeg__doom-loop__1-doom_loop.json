@@ -1,0 +1,53 @@
+{
+ "opencode": "1.19.6",
+ "aura": "0eb6637+ændringer",
+ "scenario": "byg-uden-git-soeg",
+ "outcome": "idle",
+ "case": "doom-loop",
+ "askIndex": 1,
+ "asksInStep": 1,
+ "layout": {
+  "mode": "build",
+  "git": false,
+  "copy": false,
+  "model": "kontraktmodel",
+  "worktree": "/",
+  "directory": "${ROOT}"
+ },
+ "sequence": [
+  "del:pending",
+  "del:running",
+  "del:pending",
+  "del:running",
+  "del:pending",
+  "del:running",
+  "spørg:doom_loop",
+  "svar:once",
+  "del:completed"
+ ],
+ "request": {
+  "id": "per_29ea04771001ik9ypYUKfGveqz",
+  "sessionID": "ses_d615fccd4ffe1oUXMoM39np5aI",
+  "permission": "doom_loop",
+  "patterns": [
+   "read"
+  ],
+  "metadata": {
+   "tool": "read",
+   "input": {
+    "filePath": "${ROOT}/notes.txt"
+   }
+  },
+  "always": [
+   "read"
+  ]
+ },
+ "toolPartAtAsk": null,
+ "policyInput": null,
+ "recordedAura": null,
+ "toolResult": [
+  "<path>${ROOT}/notes.txt</path>\n<type>file</type>\n<content>\n1: Hej verden NEEDLE\n\n(End of file - total 1 lines)\n</content>",
+  "<path>${ROOT}/notes.txt</path>\n<type>file</type>\n<content>\n1: Hej verden NEEDLE\n\n(End of file - total 1 lines)\n</content>",
+  "<path>${ROOT}/notes.txt</path>\n<type>file</type>\n<content>\n1: Hej verden NEEDLE\n\n(End of file - total 1 lines)\n</content>"
+ ]
+}

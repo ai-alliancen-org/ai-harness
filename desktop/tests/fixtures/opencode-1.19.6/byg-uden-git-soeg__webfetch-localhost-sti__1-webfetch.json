@@ -1,0 +1,89 @@
+{
+ "opencode": "1.19.6",
+ "aura": "0eb6637+ændringer",
+ "scenario": "byg-uden-git-soeg",
+ "outcome": "idle",
+ "case": "webfetch-localhost-sti",
+ "askIndex": 1,
+ "asksInStep": 1,
+ "layout": {
+  "mode": "build",
+  "git": false,
+  "copy": false,
+  "model": "kontraktmodel",
+  "worktree": "/",
+  "directory": "${ROOT}"
+ },
+ "sequence": [
+  "del:pending",
+  "spørg:webfetch",
+  "del:running",
+  "svar:once",
+  "del:completed"
+ ],
+ "request": {
+  "id": "per_29ea04691001fhq2KbALNdqhO0",
+  "sessionID": "ses_d615fccd4ffe1oUXMoM39np5aI",
+  "permission": "webfetch",
+  "patterns": [
+   "http://localhost:56115/andet?q=1"
+  ],
+  "metadata": {
+   "url": "http://localhost:56115/andet?q=1",
+   "format": "markdown"
+  },
+  "always": [
+   "*"
+  ],
+  "tool": {
+   "messageID": "msg_29ea04682001iswA7uPC57z6iO",
+   "callID": "kald-25-0"
+  }
+ },
+ "toolPartAtAsk": {
+  "status": "pending",
+  "tool": "webfetch",
+  "input": {}
+ },
+ "policyInput": {
+  "id": "per_29ea04691001fhq2KbALNdqhO0",
+  "sessionID": "ses_d615fccd4ffe1oUXMoM39np5aI",
+  "permission": "webfetch",
+  "patterns": [
+   "http://localhost:56115/andet?q=1"
+  ],
+  "metadata": {
+   "url": "http://localhost:56115/andet?q=1",
+   "format": "markdown"
+  },
+  "always": [
+   "*"
+  ],
+  "tool": {
+   "messageID": "msg_29ea04682001iswA7uPC57z6iO",
+   "callID": "kald-25-0"
+  },
+  "toolInput": {
+   "tool": "webfetch",
+   "input": {}
+  }
+ },
+ "recordedAura": {
+  "allowed": false,
+  "source": null,
+  "label": "Hjemmeside: http://localhost:56115",
+  "target": "http://localhost:56115",
+  "match": {
+   "kind": "webfetch",
+   "origin": "http://localhost:56115"
+  },
+  "persistable": true,
+  "projectFile": false,
+  "scratch": false,
+  "folder": null,
+  "blockedMode": false
+ },
+ "toolResult": [
+  "Lokal side til webfetch-prøven.\n"
+ ]
+}
