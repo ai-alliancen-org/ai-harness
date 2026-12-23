@@ -9,6 +9,7 @@ const { pathToFileURL } = require('node:url');
 const run = promisify(execFile);
 const { EngineEvents } = require('./engine-events.cjs');
 const engineSecrets = require('./engine-secrets.cjs');
+const engineOutput = require('./engine-output.cjs');
 const { setTimeout: delay } = require('node:timers/promises');
 // Skal svare til opencode i runtime-lock.json. En unit-test holder de to ens, så motoren ikke afvises af sin egen version.
 const VERSION = '1.19.6';
@@ -388,6 +389,9 @@ class OpenCodeEngine {
     signal.throwIfAborted();
     const secretsPlugin = await engineSecrets.writePlugin(this.directory);
     signal.throwIfAborted();
+    // Uden pluginet kan AI'en miste slutningen af en kommandos output (engine-output.cjs). Windows er ikke målt og får det ikke.
+    const outputPlugin = process.platform === 'win32' ? null : await engineOutput.writePlugin(this.directory);
+    signal.throwIfAborted();
     const password = randomBytes(32).toString('hex');
     this.auth = `Basic ${Buffer.from(`harness:${password}`).toString('base64')}`;
     const skillSet = { directory: this.directory, names: this.skills.map(skill => skill.name) };
@@ -408,7 +412,7 @@ class OpenCodeEngine {
       await fs.writeFile(file, require('./preview-bridge.cjs').pluginSource({ url: this.preview.url, root: this.preview.root }), { mode: 0o600 }); previewURL = pathToFileURL(file).href;
     }
     // Nøglepluginet indlæses først, så motorens hemmeligheder er skjult og slettet fra dens miljø, før noget andet kører.
-    this.config.plugin = [secretsPlugin.pluginURL, readGuard.pluginURL, ...(previewURL ? [previewURL] : []), ...(this.sandbox ? [this.sandbox.pluginURL] : [])];
+    this.config.plugin = [secretsPlugin.pluginURL, readGuard.pluginURL, ...(outputPlugin ? [outputPlugin.pluginURL] : []), ...(previewURL ? [previewURL] : []), ...(this.sandbox ? [this.sandbox.pluginURL] : [])];
     if (/\{(?:env|file):/.test(JSON.stringify(this.config))) throw new Error('Konfigurationen indeholder en ikke tilladt variabelhenvisning.');
     // Terminalklienten styrer Stop via API'et; dens Ctrl+C må ikke også ramme motorens procesgruppe.
     const args = ['serve', '--hostname', '127.0.0.1', '--port', '0'], env = isolatedEnv(this.directory, engineSecrets.withoutToken(this.config), { commandIsolation: Boolean(this.sandbox), tempRoot: this.tempRoot });

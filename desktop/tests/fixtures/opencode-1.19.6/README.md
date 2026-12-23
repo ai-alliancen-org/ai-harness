@@ -16,6 +16,8 @@ Trinnet `bash-langt-output` kører `seq 1 40000`. OpenCode holder op med at læs
 
 Kontrakttesten kræver hele outputtet i `byg-git-soeg` (`grep-tool-output` skal finde linje 39999). Forløbet er derfor optaget tre gange, og den tredje optagelse ligger her. Fejler kun den påstand efter en ny optagelse, så optag forløbet igen med `node scripts/record-opencode-contract.cjs forloeb/byg-git-soeg`.
 
+Optagelserne er fra før, Aura fik pluginet i `desktop/core/engine-output.cjs`, som venter med at melde kommandoen lukket, til dens output er læst. Med pluginet kom alle 40.000 linjer med i ni af ni kørsler af forløbet. `politik` og `forloeb` optages gennem Auras motor og får pluginet med; `direkte` starter OpenCode uden Auras plugins og kan stadig miste slutningen.
+
 ## Ikke målt igen
 
 De tre punkter, hvor Aura svarer, før OpenCode spørger, står i `../opencode-1.19.5/README.md`. De gælder også her. Kun macOS arm64 er optaget.

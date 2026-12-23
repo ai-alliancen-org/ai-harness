@@ -4,6 +4,39 @@ Senest kontrolleret 23. december 2026. Afsnittene er daterede, så tidligere beg
 
 [Gennemgangen før offentlig beta](offentliggoerelse.md) samler historik- og logkontrol samt de lokale prøver af README, hjemmeside og udgivelseskontrol. Den offentliggør ikke appen og ændrer ikke installationsstatus nedenfor.
 
+## Slutningen af en kommandos output · 23. december 2026
+
+Niveau: *kørt mod rigtigt materiale* (den rigtige OpenCode 1.19.6 med en falsk model på 127.0.0.1) på macOS 27.2, Apple Silicon. Ingen Electron-kørsel, intet GitHub-workflow og ingen udgivelse. Valgene står i `decisions.md`, «Slutningen af en kommandos output».
+
+Tallene er svar, hvor slutningen manglede, uden og med pluginet. De er målt side om side på en rolig Mac og uden sandkasse, hvor andet ikke står:
+
+| Kommando | Uden | Med |
+| --- | --- | --- |
+| 228 KB fra et program, der slutter med det samme | 35 af 40 | 0 af 40 |
+| 2 MB fra samme program | 27 af 30 | 0 af 30 |
+| 1-5 MB skrevet linje for linje | 24 af 55 | 0 af 55 |
+| `git diff` på 318 KB | 8 af 14 | 0 af 14 |
+| `cat` på 152 KB og `grep` på 198 KB | 5 af 28 | 0 af 28 |
+| Stort output og en kort sidste linje | 71 af 135 | 0 af 135 |
+| Fejlet `make` på 31 KB | 190 af 414 | 0 af 414 |
+| 2 MB i sandkassen | 14 af 20 | 0 af 20 |
+
+- **I alt med pluginet:** ingen af 5.191 kørsler manglede slutningen, heraf 2.369 fejlede `make`. Det omfatter også `cat` på 5 MB (190 kørsler) og 10 og 30 MB (18 kørsler).
+- **Størrelsen uden pluginet:** Skrev programmet linje for linje og sluttede med det samme, manglede slutningen i 0 af 40 kørsler op til 4 KB, 1 af 20 ved 8 KB, 6 af 20 ved 16 KB, 17 af 20 ved 32 KB og 20 af 20 ved 131 KB.
+- **Tiden uden pluginet:** Ved 228 KB manglede slutningen også, når programmet først sluttede lidt efter sin sidste linje: 15 af 20 efter 20 ms, 9 af 20 efter 100 ms og 5 af 20 efter 400 ms.
+- **Sjældent ramt uden pluginet:** `node --test`, npm-scripts, en typekontrol og Python i 1 af 252 kørsler (en Python-prøvekørsel på en travl Mac). I sandkassen manglede slutningen i 1 af 74 kørsler op til 1,4 MB.
+- **På en meget travl Mac** (belastning 150-290 på 18 kerner) manglede slutningen i 416 af 895 svar uden pluginet og i ingen af 895 med.
+- **Ventetiden:** den fejlede `make` tog 113 ms mod 85 ms uden pluginet (median), 228 KB tog 270 ms mod 37 ms, og 1 KB tog 42 ms mod 10 ms. Med 1-5 MB linje for linje tog den langsomste kørsel 0,4 sekund mod 2,7 uden.
+- **Det, AI'en får vist:** efter `cat` på 152 KB og en kort sidste linje så den uden pluginet kun den korte linje i 48 af de 54 svar, der var hele. Med pluginet fik den de sidste 50 KB i alle 80.
+- **Stop er uændret:** i 180 kørsler på hver side var samtalen fri inden for 0,05 sekund, og AI'en fik det output, kommandoen nåede. Processerne var væk lige hurtigt, også når programmet ignorerede Stop (3,1 sekunder) eller ryddede op først (1,2 sekunder).
+- **Når motoren står stille:** Blev den sat på pause i over ét sekund lige efter lukningen eller få ms efter kommandoens sidste linje, kom alt med i 88 af 88 kørsler.
+- **Også uændret:** tidsgrænsen, baggrundsprogrammer, slutkoder, tegn som æøå og rækkefølgen af linjer fra stdout og stderr (373 af 400 kørsler helt i rækkefølge med pluginet og 420 af 450 uden).
+- **Nye prøver:** 19 i `engine-output.test.cjs` og én mod den rigtige motor i `engine-output-rigtig-motor.test.cjs`, som fejler uden pluginet. Ændres én del af pluginet ad gangen, 22 i alt, fejler mindst én prøve hver gang. De 19 består også på Linux i en container med Node 22 og 24.
+- **Forløbet, hvor fejlen blev fundet** (`byg-git-soeg`), gav alle 40.000 linjer i ni af ni kørsler.
+- **Suiterne:** desktop 1.643 af 1.645, heraf de 20 nye prøver. CLI 120 bestået, ingen fejlede, og 4 er sprunget over som før. De to, der fejlede, er «en 429, der beder om at vente en time» og «kvotekortet siger, hvornår udbyderen tager imod igen» i `retry-after-loft.test.cjs`. De fejler sent om aftenen, også uden pluginet: Falder tidspunktet efter midnat, skriver appen også datoen, og det regner prøverne ikke med. Begge består med uret i UTC, og de er ikke rettet her.
+
+**Ikke prøvet.** Appen i Electron, Windows, Linux med den rigtige motor, Intel-Mac og GitHub-workflows.
+
 ## Electron 44.13.3 · 23. december 2026
 
 Niveau: *kørt mod rigtigt materiale* (rigtig Electron fra kildekoden, OpenCode 1.19.6 og en kontrolleret lokal modelserver) og *pakket lokalt uden signatur* på macOS 27.2, Apple Silicon. Intet GitHub-workflow og ingen udgivelse. Valgene står i `decisions.md`, «Electron 44.13.3».
@@ -45,7 +78,7 @@ Niveau: *kørt mod rigtigt materiale* (den rigtige OpenCode 1.19.6 med en falsk 
 - **Suiterne:** desktop 1.619 af 1.619, heraf 11 af 11 i de tre filer mod den rigtige motor (`g-motorens-noegler-rigtig-motor`, `g-kommando-miljoe-rigtig-motor` og `m3-opencode-real`). CLI 120 bestået, ingen fejlede, og 4 er sprunget over som før.
 - **Desktoptallet er fra anden kørsel.** I den første, på en hårdt belastet Mac, fejlede `timeout` i `network-integration.test.cjs`. Prøven giver gatewayen 50 ms til at vente på udbyderen. Kommer svaret senere, sender gatewayen en almindelig 502 i stedet for at afbryde strømmen, og så fejler prøven. Den indlæser ingen af de opdaterede pakker, og under samme belastning fejlede den i 20 af 150 kørsler på den urørte `main` og i 15 af 150 med ændringen. Prøven er ikke rettet her.
 - **Pakning:** appen er pakket uden signatur på samme måde som nedenfor. Mod pakken med 1.19.5 er 9.221 af 9.229 filer ens. Resten er motoren, plugin- og SDK-pakken og filer med versionsnummeret. Motoren i pakken er byte for byte den kontrollerede og melder `1.19.6`.
-- **Fundet undervejs:** motoren kan miste slutningen af et langt kommandooutput uden at sige det. Med 228 KB output skete det i 3 af 6 kørsler med 1.19.5 og i 3 af 6 med 1.19.6. En optagelse fra 5. november viser det også. Det er ikke rettet.
+- **Fundet undervejs:** motoren kan miste slutningen af et langt kommandooutput uden at sige det. Med 228 KB output skete det i 3 af 6 kørsler med 1.19.5 og i 3 af 6 med 1.19.6. En optagelse fra 5. november viser det også. Opgraderingen retter det ikke; se «Slutningen af en kommandos output» ovenfor.
 
 **Ikke prøvet.** Appen i Electron, signering og notarisering med den nye binær, Windows, Linux, Intel-Mac og GitHub-workflows. Arkiverne til Intel-Mac og Windows er kun kontrolleret, ikke startet.
 
