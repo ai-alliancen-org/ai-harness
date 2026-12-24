@@ -72,7 +72,7 @@ test('N:D2-3: Konto og adgang kan nås fra appvalget med ét klik, og Tilbage f�
 
 test('Q:D2-4: kontotrinnet siger kun det, Aura ved: adgangen er gemt på computeren og udløber, ikke «Forbundet til komplai Run»', async t => {
   const b = await backend(t), d = mount(b.harness);
-  const expiresAt = '2026-12-24T12:00:00.000Z'; await b.grant('org-1', expiresAt);
+  const expiresAt = new Date(Date.now() + 30 * 86400000).toISOString(); await b.grant('org-1', expiresAt);
   // En ny app er ikke valgt hos komplai endnu, så kontotrinnet har ingen app at sige noget om. Vejen er den, der også fandtes
   // før appvalget fik Konto og adgang: Ny app › navn › adgang › Ret filer og indstillinger › Destination og app › Konto og udbyder.
   await d.open(); await d.choose('komplai'); assert.equal(d.heading(), titles.app);
