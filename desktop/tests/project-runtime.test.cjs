@@ -102,6 +102,15 @@ test('kun appen selv kan hente appens egne filer', () => {
   assert.equal(check({ ...script, frame: preview }), false, 'forhåndsvisningens egen side');
 });
 
+// Rammen med eksemplet laves af appen selv og henter demo.css. Er dens sandbox tomt, er afsenderen skjult ('null'), og så får den
+// ikke filen. Med allow-same-origin er appen afsender. Uden allow-scripts kan rammen stadig ikke køre noget.
+test('eksemplet i velkomsten har appen som afsender og kan ikke køre scripts', async () => {
+  const html = await fs.readFile(path.join(__dirname, '../ui/index.html'), 'utf8');
+  const frames = [...html.matchAll(/<iframe\b[^>]*>/g)].map(([tag]) => [tag.match(/ id="([^"]*)"/)?.[1], tag.match(/ sandbox="([^"]*)"/)?.[1]]);
+  // Forhåndsvisningens ramme viser projektets sider. Alle andre rammer er appens egne.
+  assert.deepEqual(frames.filter(([id]) => id !== 'preview'), [['demo-preview', 'allow-same-origin']]);
+});
+
 // Appen navigerer selv forhåndsvisningens ramme, fx når en lokal udviklingsserver tilkobles. Rammens URL er da
 // stadig det FORRIGE dokument, så kun målet kan afgøre konteksten. Men en kendt frame-origin skal stadig vinde:
 // ellers kan en omdirigering fra ét projekts server lægge et andet projekts lokale tjeneste i rammen, uden at

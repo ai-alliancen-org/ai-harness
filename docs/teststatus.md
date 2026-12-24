@@ -9,10 +9,11 @@ Senest kontrolleret 24. december 2026. Afsnittene er daterede, så tidligere beg
 Niveau: *enhedsprøvet* på macOS, Apple Silicon, med en efterlignet Electron-session. Ingen Electron-kørsel, intet GitHub-workflow og ingen udgivelse. Valgene står i `decisions.md`, «Forhåndsvisningens filter».
 
 - **Rettelsen:** 16 slags anmodninger til appens egne filer er sendt gennem det gamle og det nye filter. Det gamle svarede forkert på seks af dem, det nye på ingen.
-- **Den nye prøve**, «kun appen selv kan hente appens egne filer» i `project-runtime.test.cjs`, fejler med det gamle filter. Den fejler også, når én del af rettelsen ændres ad gangen, fem i alt.
-- **Suiterne:** desktop 1.642 af 1.646 på en Mac med en belastning på næsten 1.000 fra andre projekter. De fire, der fejlede, har faste tidsgrænser og bruger ikke filteret. De ligger i `d1-hemmelighedstjek`, `d-saetninger-hemmelighedstjek`, `engine-start-cancellation` og `gateway-graenser`, og alle fire filer består, når de køres alene. CLI 120 bestået, ingen fejlede, og 4 er sprunget over som før.
+- **To nye prøver** i `project-runtime.test.cjs`: «kun appen selv kan hente appens egne filer» fejler med det gamle filter. Den fejler også, når én del af rettelsen ændres ad gangen, fem i alt. «eksemplet i velkomsten har appen som afsender og kan ikke køre scripts» fejler med rammens gamle `sandbox`.
+- **I Chrome 159**, med to lokale adresser i stedet for appens og projektets: En ramme med tomt `sandbox` har en skjult afsender. Med `allow-same-origin` er siden selv afsender, eksemplet får sit udseende, og et script i rammen bliver ikke kørt. En side med forhåndsvisningens indholdspolitik prøvede seks veje til appens adresse: direkte, fra to rammer lavet af tekst, fra rammer med `data:` og `blob:` og med appens adresse i en ramme. Ingen anmodning kom frem.
+- **Suiterne:** desktop 1.647 af 1.647. CLI 120 bestået, ingen fejlede, og 4 er sprunget over som før.
 
-**Ikke prøvet.** Appen i Electron, Windows og Linux.
+**Ikke prøvet.** Appen i Electron, Windows og Linux. Appprøven `test:introduction` ser på eksemplets udseende og skal køres, før pakkerne bygges.
 
 ## Signeret Windows-pakke prøvet på Windows · 24. december 2026
 
