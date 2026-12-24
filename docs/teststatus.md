@@ -4,6 +4,16 @@ Senest kontrolleret 24. december 2026. Afsnittene er daterede, så tidligere beg
 
 [Gennemgangen før offentlig beta](offentliggoerelse.md) samler historik- og logkontrol samt de lokale prøver af README, hjemmeside og udgivelseskontrol. Den offentliggør ikke appen og ændrer ikke installationsstatus nedenfor.
 
+## Forhåndsvisningens filter · 24. december 2026
+
+Niveau: *enhedsprøvet* på macOS, Apple Silicon, med en efterlignet Electron-session. Ingen Electron-kørsel, intet GitHub-workflow og ingen udgivelse. Valgene står i `decisions.md`, «Forhåndsvisningens filter».
+
+- **Rettelsen:** 16 slags anmodninger til appens egne filer er sendt gennem det gamle og det nye filter. Det gamle svarede forkert på seks af dem, det nye på ingen.
+- **Den nye prøve**, «kun appen selv kan hente appens egne filer» i `project-runtime.test.cjs`, fejler med det gamle filter. Den fejler også, når én del af rettelsen ændres ad gangen, fem i alt.
+- **Suiterne:** desktop 1.642 af 1.646 på en Mac med en belastning på næsten 1.000 fra andre projekter. De fire, der fejlede, har faste tidsgrænser og bruger ikke filteret. De ligger i `d1-hemmelighedstjek`, `d-saetninger-hemmelighedstjek`, `engine-start-cancellation` og `gateway-graenser`, og alle fire filer består, når de køres alene. CLI 120 bestået, ingen fejlede, og 4 er sprunget over som før.
+
+**Ikke prøvet.** Appen i Electron, Windows og Linux.
+
 ## Signeret Windows-pakke prøvet på Windows · 24. december 2026
 
 Niveau: *kørt mod rigtigt materiale* på GitHubs Windows-maskine (Windows Server 2025, x64) i [kørsel 51459309834](https://github.com/ai-alliancen-org/ai-harness/actions/runs/51459309834). Pakken er bygget og signeret på en Mac fra det committede `19cd088` med Electron 44.13.3 og OpenCode 1.19.6. Den har samme versionsnummer som den offentlige 0.7.0-beta.4, men er kun lavet til prøven og er ikke udgivet. Kørslen brugte en midlertidig gren og en skjult kladde, og begge er slettet.

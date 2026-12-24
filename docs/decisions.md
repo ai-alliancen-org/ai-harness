@@ -879,3 +879,9 @@ Beta 3-valg 4 er bygget. Brugeren valgte det som næste opgave efter beta 4.
 - **Den nye maskine ændrer ikke kravene til pakken.** Electron, OpenCode, Node og Git hentes færdigbyggede, og pakningen bruger ikke Xcode. Den ældste macOS er fortsat 13, fordi Electron 44 og OpenCode kræver det ([Electron](https://github.com/electron/electron/blob/v44.9.1/README.md#platform-support)). Workflowet signerer ikke; signering og notarisering sker på vedligeholderens Mac.
 - **Fra Dependabot er #7, #9 og desktopdelen af #6 taget med.** Det er `checkout`, `setup-node` og `upload-artifact` i version 7, alle i `desktop-packages.yml`.
 - **#8 og resten af #6 venter på næste udgivelse af terminalpakken.** De gælder `cli-release.yml`, som kun kan køre fra `main` med et tag på samme commit, og `download-artifact` bruges kun i det job, der opretter udgivelsen.
+
+### Forhåndsvisningens filter, 24. december 2026
+
+- **Kun appen selv kan hente appens egne filer.** Filteret i `desktop/core/preview-session.cjs` regnede enhver anmodning til appens adresse uden en kendt afsender for appens egen. En skjult afsender, fx en ramme med sandbox inde i en forhåndsvisning, ville derfor slippe igennem. Nu skal appen være afsenderen. Den eneste undtagelse er vinduets egen indlæsning, som ingen afsender har.
+- **Risikoen var lille.** Filteret er det andet lag. Det første er forhåndsvisningens indholdspolitik, som hverken nævner appens adresse eller tillader rammer i siden (`frame-src 'none'`). Der kendes ingen vej uden om den, og hullet er ikke set i appen. Adressen giver kun brugerfladens egne filer, som også ligger i det åbne repository.
+- **En referrer tæller ikke som afsender.** En side kan selv udelade eller ændre den. Det gjaldt i forvejen, når en ramme skal knyttes til sit projekt.

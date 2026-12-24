@@ -117,9 +117,13 @@ function installSession(ses, { contexts, resolveFrame = () => null, sdk, onDiagn
   ses.webRequest.onBeforeRequest((details, callback) => {
     let allowed = false;
     try {
-      const source = originOf(details.initiatorOrigin || details.frame?.url || details.referrer);
+      // Kun appen selv henter appens egne filer. Enten er appen afsenderen, eller også er det vinduets egen indlæsning, som er den
+      // eneste af appens anmodninger uden afsender. En skjult afsender ('null', fx en ramme med sandbox) er ikke appen, og en referrer
+      // tæller ikke, for den kan siden selv udelade eller ændre.
+      const source = originOf(details.initiatorOrigin || details.frame?.url);
+      const fromApp = source === appOrigin || (!source && !details.initiatorOrigin && details.resourceType === 'mainFrame');
       // En navigation i en forhåndsvisningsramme er aldrig appens egen ressource, heller ikke når appen startede den.
-      const appResource = originOf(details.url) === appOrigin && (!source || source === appOrigin) && !resolveFrame(details) && boundContext(details) === undefined;
+      const appResource = originOf(details.url) === appOrigin && fromApp && !resolveFrame(details) && boundContext(details) === undefined;
       const ctx = context(details);
       allowed = appResource || allowedForContext(ctx, details);
       // Har rammens arbejdsområde ingen adresse, fordi serveren er stoppet, starter eller har fejlet, er det ikke et andet websted,

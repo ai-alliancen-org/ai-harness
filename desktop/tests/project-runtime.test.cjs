@@ -77,6 +77,31 @@ test('den rigtige sessions politik bruger initiatoren også ved omdirigering og 
   assert.equal(csp.origin, 'https://unpkg.com'); assert.equal(csp.kind, 'scripts'); assert.doesNotMatch(JSON.stringify(csp), /secret|private/);
 });
 
+test('kun appen selv kan hente appens egne filer', () => {
+  const app = 'harness://app/index.html', a = { key: 'projekt-a', root: '/a' };
+  a.preview = staticPreview(a);
+  let before;
+  const session = { protocol: { handle() {} }, webRequest: { onBeforeRequest(fn) { before = fn; }, onHeadersReceived() {} } };
+  installSession(session, { contexts: () => [a], onDiagnostic: () => {} });
+  const check = details => { let value; before(details, answer => { value = !answer.cancel; }); return value; };
+  const script = { url: 'harness://app/app.js', resourceType: 'script' }, load = { url: app, resourceType: 'mainFrame' };
+  const preview = { url: a.preview.url, parent: { url: app } };
+
+  assert.equal(check(load), true, 'vinduets første indlæsning har ingen afsender');
+  assert.equal(check({ ...load, frame: { url: 'about:blank' } }), true, 'vinduet er tomt før den første indlæsning');
+  assert.equal(check({ ...load, frame: { url: app } }), true, 'genindlæsning af vinduet');
+  assert.equal(check({ ...script, initiatorOrigin: 'harness://app', frame: { url: app } }), true, 'appens side henter sine egne filer');
+  assert.equal(check({ ...script, frame: { url: app } }), true, 'appens side, når browseren kun oplyser rammen');
+
+  assert.equal(check(script), false, 'ingen afsender');
+  assert.equal(check({ ...script, initiatorOrigin: 'null' }), false, 'skjult afsender uden ramme');
+  assert.equal(check({ ...script, initiatorOrigin: 'null', frame: { url: 'about:srcdoc', parent: preview } }), false, 'en ramme med sandbox i en forhåndsvisning');
+  assert.equal(check({ ...load, initiatorOrigin: 'null' }), false, 'skjult afsender, der vil skifte vinduets side');
+  assert.equal(check({ ...load, resourceType: 'subFrame', frame: { url: 'about:blank', parent: preview } }), false, 'en ramme uden afsender er ikke vinduet');
+  assert.equal(check({ ...script, referrer: app }), false, 'en referrer er ikke en afsender');
+  assert.equal(check({ ...script, frame: preview }), false, 'forhåndsvisningens egen side');
+});
+
 // Appen navigerer selv forhåndsvisningens ramme, fx når en lokal udviklingsserver tilkobles. Rammens URL er da
 // stadig det FORRIGE dokument, så kun målet kan afgøre konteksten. Men en kendt frame-origin skal stadig vinde:
 // ellers kan en omdirigering fra ét projekts server lægge et andet projekts lokale tjeneste i rammen, uden at
