@@ -12,6 +12,7 @@ const path = require('node:path');
 const desktop = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(desktop, file), 'utf8');
 const { receiptText } = require('../ui/approval-view.js');
+const { guidance } = require('../core/hosting-guidance.cjs');
 // ui/approvals.js kvitterer en automatisk godkendt projektfil med etiketten «projektets filer».
 const label = read('ui/approvals.js').match(/policy\?\.projectFile \? '([^']+)'/)?.[1];
 const automatic = receiptText({ count: 1, automatic: true, label });
@@ -52,4 +53,12 @@ test('measure-screens venter kun på godkendelseskortet, når versionerne er sl�
   for (const line of waits) assert.match(enclosing(text, line), /if \(withoutVersions\)/, `kortet kommer kun uden versioner: ${line.trim()}`);
   assert.ok(text.includes(automatic), `med versioner venter målingen på kvitteringen «${automatic}»`);
   assert.match(text, /omitted: withoutVersions \? \[[^\]]*\] : \['Godkendelse af filændringer'\]/, 'maalinger.json siger, at kortet ikke måles med versioner');
+});
+
+// Listen over udgivelsesveje står både i appen og i verify-features. Da Azure Container Apps kom til i beta 4, fulgte scriptet ikke
+// med, og det viste sig først, da scriptet blev kørt i Electron før beta 5.
+test('verify-features leder efter de udgivelsesveje, som appen fortæller AI-modellen om', () => {
+  const expected = read('scripts/verify-features.cjs').match(/assert\.match\(second\.system, \/(Integrerede udgivelsesveje[^/]+)\//)?.[1];
+  assert.ok(expected, 'verify-features kontrollerer listen');
+  assert.match(guidance(true), new RegExp(expected));
 });

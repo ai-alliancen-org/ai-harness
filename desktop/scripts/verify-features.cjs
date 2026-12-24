@@ -196,7 +196,7 @@ const helpers = require('./ui-test-helpers.cjs');
     const second = await sendTask('Gør overskriften tydeligere.', true);
     assert.deepEqual(second.skills, ['harness-afproevning-og-fejlretning', 'harness-git-og-samarbejde', 'harness-integration-adresser', 'harness-kodestil', 'harness-overdragelse-og-drift', 'harness-udgivelse-og-gendannelse']);
     assert.ok(second.system.includes('Udgiv-knap'));
-    assert.match(second.system, /Integrerede udgivelsesveje, alfabetisk: Azure Static Web Apps, Cloudflare Pages, GitHub Pages, komplai Run, Promte Apps og Vercel/, 'udbyderdetaljerne når modellen, når Udgiv er slået til');
+    assert.match(second.system, /Integrerede udgivelsesveje, alfabetisk: Azure Container Apps, Azure Static Web Apps, Cloudflare Pages, GitHub Pages, komplai Run, Promte Apps og Vercel/, 'udbyderdetaljerne når modellen, når Udgiv er slået til');
     assert.ok(second.system.includes('slået disse integrationer til: Adresser'));
     // 6. Uden Versioner og fortryd får et nyt projekt ingen Git, resultatkortet tilbyder ikke versioner, og projektet spørger,
     // før AI'en ændrer filer eller kører kommandoer, til sikkerhedsnettet er der (beslutning (c)).
