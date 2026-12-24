@@ -131,12 +131,13 @@ test('det, beta.2 spærrede, spærres stadig, undtagen offentlige klientnøgler,
   for (const name of allowed) assert.equal(beta2(harmless[name]), true, `prøven dækker undtagelsen ${name}`);
 });
 
+// Processens egen CPU-tid, ikke tiden på uret: En Mac, der er meget travl eller går i dvale undervejs, må ikke få prøven til at fejle.
+const cpuMs = fn => { const start = process.cpuUsage(); fn(); const used = process.cpuUsage(start); return (used.user + used.system) / 1000; };
 test('store filer kontrolleres i lineær tid', () => {
   // Den sidste enhed er en offentlig Firebase-nøgle, så hvert fund får sammenhængen omkring sig undersøgt.
   for (const unit of ['password="', 'api_key = \'', 'sk-aB3', 'eyJabcde.', 'a://b:', 'postgres://u:p', 'AIza', 'ghp_', '-----BEGIN ', 'secret :', `firebase apiKey: "${googleKey}"`, 'Authorization: Bearer', 'authorization :', 'sb_secret_', `gemini ${googleKey}`, `${googleKey} gemini`, 'password = "MY_PASSWORD_A_B_C_D_E_F"']) {
     const big = (unit + ' ').repeat(Math.ceil(2 * 1024 * 1024 / (unit.length + 1)));
-    const start = process.hrtime.bigint(); secretContent(big);
-    const ms = Number(process.hrtime.bigint() - start) / 1e6;
+    const ms = cpuMs(() => secretContent(big));
     assert.ok(ms < 1000, `${unit}: ${ms.toFixed(0)} ms`);
   }
 });

@@ -16,7 +16,9 @@ async function fixture(t, files = {}) {
   return root;
 }
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-async function until(fn) { for (let n = 0; n < 150; n++) { if (await fn()) return; await wait(50); } throw Error('Tilstanden blev ikke nået.'); }
+// Aura opgiver selv en server, der ikke er klar efter 45 sekunder, og siger hvorfor. Prøverne venter længere end det, så de altid får
+// appens eget svar. På en langsom computer kan Pythons server bruge mange sekunder, før den åbner sin port.
+async function until(fn) { for (let n = 0; n < 1200; n++) { if (await fn()) return; await wait(50); } throw Error('Tilstanden blev ikke nået.'); }
 
 test('opstart og netadgang normaliseres uden shell, tværprojektstier eller brede tilladelser', () => {
   assert.deepEqual(normalizeRuntimeConfig(), { mode: 'auto' });
@@ -190,7 +192,7 @@ test('en server, der vælger sin egen port og kun lytter på ::1, bliver klar ud
     'vite-agtig.cjs': `const s=require('node:http').createServer((q,r)=>r.end('Egen port'));s.listen(0,'::1',()=>console.log('  ➜  Local:   http://localhost:'+s.address().port+'/'));`
   });
   const manager = new DevServer({ runtimeConfig: { services: [{ id: 'web', label: 'Webside', command: ['node', 'vite-agtig.cjs'] }] } }); t.after(() => manager.stop()); await manager.activate(root);
-  await manager.execute((await manager.prepare('start')).token); await until(() => manager.state === 'running' || manager.state === 'error', 20000);
+  await manager.execute((await manager.prepare('start')).token); await until(() => manager.state === 'running' || manager.state === 'error');
   assert.equal(manager.state, 'running', manager.output + manager.message);
   assert.match(manager.url, /^http:\/\/(localhost|\[::1\]):\d+\/$/);
   assert.equal(await (await fetch(manager.url)).text(), 'Egen port');

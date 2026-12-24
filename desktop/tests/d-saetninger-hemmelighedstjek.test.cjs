@@ -54,14 +54,14 @@ test('en sætning skal være hele ord: et lille ord midt i en værdi er ikke nok
   assert.equal(secretContent('const password = "xxxxxxx er xxxxxxx1"'), true, 'ord med tal er ikke en sætning');
 });
 
+// Processens egen CPU-tid, ikke tiden på uret: En Mac, der er meget travl eller går i dvale undervejs, må ikke få prøven til at fejle.
+const cpuMs = fn => { const start = process.cpuUsage(); fn(); const used = process.cpuUsage(start); return (used.user + used.system) / 1000; };
 test('sætningsundtagelsen er lineær i store filer', () => {
   for (const unit of ['password = "Adgangskoden er forkert', 'password: "the is a', 'secret = "er er er er er er', 'api_key = "ord ord ord']) {
     const big = (unit + ' ').repeat(Math.ceil(2 * 1024 * 1024 / (unit.length + 1)));
-    const start = process.hrtime.bigint(); secretContent(big);
-    const ms = Number(process.hrtime.bigint() - start) / 1e6;
+    const ms = cpuMs(() => secretContent(big));
     assert.ok(ms < 1000, `${unit}: ${ms.toFixed(0)} ms`);
   }
   const line = 'password = "' + 'Adgangskoden er forkert '.repeat(80000) + '"';
-  const start = process.hrtime.bigint(); secretContent(line);
-  assert.ok(Number(process.hrtime.bigint() - start) / 1e6 < 1000, 'en enkelt lang sætning');
+  assert.ok(cpuMs(() => secretContent(line)) < 1000, 'en enkelt lang sætning');
 });

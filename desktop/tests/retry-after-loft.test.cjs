@@ -30,21 +30,32 @@ async function provider(t, status, headers = {}, text = 'Rate limit exceeded') {
   const send = async () => { const response = await fetch(gateway.url + '/chat/completions', { method: 'POST', headers: { authorization: `Bearer ${gateway.token}` }, body: JSON.stringify({ model: 'm' }) }); await response.text(); return response; };
   return { send, failures, calls };
 }
-const clock = at => new Date(at).toLocaleTimeString('da-DK', { hour: '2-digit', minute: '2-digit' });
+// Klokken står stille onsdag den 23. december 2026, så prøverne af tidspunktet giver det samme hele døgnet. Er udbyderen først klar
+// efter midnat, skriver Aura også dagen.
+const clock = (t, hour, minute) => t.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 11, 23, hour, minute) });
 
 test('en 429, der beder om at vente en time, stopper opgaven med det samme med grænsekortet og tidspunktet', async t => {
+  clock(t, 14, 10);
   const { send, failures, calls } = await provider(t, 429, { 'retry-after': '3600' });
-  const before = Date.now(), first = await send();
+  const first = await send();
   assert.equal(first.status, 429);
   assert.equal(failures.length, 1, 'fejlen meldes med det samme, ikke efter OpenCodes genforsøg');
   assert.equal(failures[0].kind, 'limit', 'en hastighedsgrænse er ikke en opbrugt konto');
   assert.equal(failures[0].status, 429);
-  assert.ok(failures[0].retryAt >= before + 3_600_000 && failures[0].retryAt <= Date.now() + 3_600_000, 'tidspunktet, hvor udbyderen tager imod igen');
-  assert.match(failures[0].message, new RegExp(`tager først imod igen kl\\. ${clock(failures[0].retryAt).replace('.', '\\.')}`));
+  assert.equal(failures[0].retryAt, Date.now() + 3_600_000, 'tidspunktet, hvor udbyderen tager imod igen');
+  assert.match(failures[0].message, /tager først imod igen kl\. 15\.10 \(om cirka 60 min\)/);
   assert.match(failures[0].message, /Din besked er bevaret/);
   assert.ok(!(Number(first.headers.get('retry-after')) > 120), 'motoren bliver ikke bedt om at vente længere end loftet');
   assert.equal((await send()).status, 409, 'et nyt forsøg når ikke udbyderen');
   assert.equal(calls.count, 1);
+});
+
+test('er udbyderen først klar efter midnat, siger fejlen også dagen', async t => {
+  clock(t, 23, 21);
+  const { send, failures } = await provider(t, 429, { 'retry-after': '3600' });
+  assert.equal((await send()).status, 429);
+  assert.equal(failures[0]?.retryAt, new Date(2026, 11, 24, 0, 21).getTime());
+  assert.match(failures[0].message, /tager først imod igen torsdag 24\. december kl\. 00\.21 \(om cirka 60 min\)/);
 });
 
 test('Retry-After som HTTP-dato over loftet er også endeligt og bærer udbyderens tidspunkt', async t => {
@@ -120,33 +131,44 @@ class Element {
 function card() {
   const elements = new Map(), $ = selector => { if (!elements.has(selector)) elements.set(selector, new Element()); return elements.get(selector); };
   const view = { id: 'samtale', review: new Element('section'), log: new Element(), runConnection: 'c', followChat: false, historyPending: [] };
-  const context = { $, view, current: { root: '/p' }, state: { connections: [{ id: 'c', kind: 'anthropic' }] }, node: (tag, text) => new Element(tag, text), action: fn => fn(), call: async () => {}, showSetup() {}, openTaskSettings() {}, requestAnimationFrame: fn => fn(), window: { ApprovalView: require('../ui/approval-view.js'), workspace: { show() {} } } };
+  const context = { Date, $, view, current: { root: '/p' }, state: { connections: [{ id: 'c', kind: 'anthropic' }] }, node: (tag, text) => new Element(tag, text), action: fn => fn(), call: async () => {}, showSetup() {}, openTaskSettings() {}, requestAnimationFrame: fn => fn(), window: { ApprovalView: require('../ui/approval-view.js'), workspace: { show() {} } } };
   vm.createContext(context);
   const source = fs.readFileSync(path.join(__dirname, '../ui/app.js'), 'utf8');
   vm.runInContext(source.slice(source.indexOf('function updatePlanOffer('), source.indexOf('let localDiscoveryGeneration')), context);
   return { context, view };
 }
 
-test('kvotekortet siger, hvornår udbyderen tager imod igen, og har vejen til kontoen', () => {
+test('kvotekortet siger, hvornår udbyderen tager imod igen, og har vejen til kontoen', t => {
+  clock(t, 14, 25);
   const { context, view } = card();
   const retryAt = Date.now() + 45 * 60_000;
   context.renderRunReview({ status: 'error', files: [], failure: { kind: 'quota', status: 429, retryAt, message: 'Udbyderens egen tekst' } }, view);
   const text = view.review.textContent;
   assert.match(text, /Kontoen hos udbyderen er brugt op/);
-  assert.ok(text.includes(`Udbyderen tager først imod igen kl. ${clock(retryAt)}, om cirka 45 min.`), text);
+  assert.ok(text.includes('Udbyderen tager først imod igen kl. 15.10, om cirka 45 min.'), text);
   assert.deepEqual(view.review.querySelectorAll('button').map(button => button.textContent), ['Åbn kontoen hos udbyderen', 'Prøv igen']);
   // Uden tidspunkt er kortet som før.
   context.renderRunReview({ status: 'error', files: [], failure: { kind: 'quota', status: 402 } }, view);
   assert.doesNotMatch(view.review.textContent, /tager først imod igen/);
 });
 
-test('grænsekortet siger også, hvornår udbyderen tager imod igen, og hovedknappen er Prøv igen', () => {
+test('grænsekortet siger også, hvornår udbyderen tager imod igen, og hovedknappen er Prøv igen', t => {
+  clock(t, 14, 25);
   const { context, view } = card();
   const retryAt = Date.now() + 5 * 60_000;
   context.renderRunReview({ status: 'error', files: [], failure: { kind: 'limit', status: 429, retryAt, message: 'Udbyderens egen tekst' } }, view);
   const text = view.review.textContent;
   assert.match(text, /Udbyderen har nået en grænse/);
   assert.doesNotMatch(text, /brugt op/);
-  assert.ok(text.includes(`Udbyderen tager først imod igen kl. ${clock(retryAt)}, om cirka 5 min.`), text);
+  assert.ok(text.includes('Udbyderen tager først imod igen kl. 14.30, om cirka 5 min.'), text);
   assert.deepEqual(view.review.querySelectorAll('button').map(button => button.textContent), ['Prøv igen', 'Åbn kontoen hos udbyderen']);
+});
+
+test('er udbyderen først klar efter midnat, siger begge kort også dagen', t => {
+  clock(t, 23, 21);
+  for (const kind of ['quota', 'limit']) {
+    const { context, view } = card();
+    context.renderRunReview({ status: 'error', files: [], failure: { kind, status: 429, retryAt: Date.now() + 45 * 60_000 } }, view);
+    assert.ok(view.review.textContent.includes('Udbyderen tager først imod igen torsdag 24. december kl. 00.06, om cirka 45 min.'), view.review.textContent);
+  }
 });

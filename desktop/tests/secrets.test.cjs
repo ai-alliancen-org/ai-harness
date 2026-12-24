@@ -108,19 +108,25 @@ test('rensning er idempotent og tåler ikke-tekst', () => {
 // Vagten mod katastrofal tilbagesporing måler processens egen CPU-tid, ikke vægurets tid, og tager den bedste af højst tre kørsler.
 // Under parallel belastning (fx hele suiten) kunne vægurets tid ellers nå over 200 ms uden en rigtig fejl (spor P, beta 3). Et mønster,
 // der sporer katastrofalt tilbage, bruger CPU-tiden selv og er langsomt hver gang, så vagten fyrer stadig.
+// En langsom computer får længere tid: ti gange så lang tid, som et simpelt mønster bruger på 1 MB på den samme computer, hvis det er mere
+// end 200 ms. Aura bruger selv en til tre gange, og et mønster, der sporer katastrofalt tilbage, bruger langt over ti.
 const cpuMs = fn => { const start = process.cpuUsage(); fn(); const used = process.cpuUsage(start); return (used.user + used.system) / 1000; };
 const bestOf = (fn, limit) => { let best = Infinity; for (let i = 0; i < 3 && best >= limit; i++) best = Math.min(best, cpuMs(fn)); return best; };
-test('1 MB gentaget input behandles på under 200 ms CPU-tid pr. mønster', () => {
+const simple = () => 'ord '.repeat(262_144).replace(/(\S)(\S*)/g, (...args) => args[0]);
+test('1 MB gentaget input behandles på under 200 ms CPU-tid pr. mønster, længere på en langsom computer', () => {
+  const limit = Math.max(200, 10 * bestOf(simple, 0));
   const inputs = [
     ...fixtures.map(f => [f[0], f[1]]),
     ...harmless.map((t, i) => ['harmløs ' + i, t]),
     ['punktummer', 'a.a.a.a.'], ['bindestreger', 'a-a-a-a-'], ['understreger', 'ab_'], ['KEY og citat', 'KEY="'],
     ['URL uden slut', 'https://a:'], ['kolon-kæde', 'x:y:z:'], ['BEGIN uden slut', '-----BEGIN PRIVATE KEY-----'],
-    ['Bearer-gentagelse', 'Bearer a'], ['lang række', 'aB3'], ['token uden værdi', 'token=']
+    ['Bearer-gentagelse', 'Bearer a'], ['lang række', 'aB3'], ['token uden værdi', 'token='],
+    // Ordene ovenfor er korte. Nogle mønstre sporer først katastrofalt tilbage på lange ord.
+    ['lange ord', 'authorization'.repeat(640)]
   ];
   for (const [name, unit] of inputs) {
     const big = (unit + ' ').repeat(Math.ceil(1024 * 1024 / (unit.length + 1)));
-    const ms = bestOf(() => redact(big), 200);
-    assert.ok(ms < 200, `${name}: ${ms.toFixed(0)} ms CPU-tid`);
+    const ms = bestOf(() => redact(big), limit);
+    assert.ok(ms < limit, `${name}: ${ms.toFixed(0)} ms CPU-tid, grænsen er ${limit.toFixed(0)} ms`);
   }
 });
