@@ -7,7 +7,7 @@
   "bin": { "aura": "cli/aura.cjs" },
   "engines": { "node": ">=22.12.0" },
   "dependencies": {
-    "@anthropic-ai/sandbox-runtime": "0.0.83",
+    "@anthropic-ai/sandbox-runtime": "0.0.84",
     "@opencode-ai/plugin": "1.19.6"
   },
   "overrides": {
