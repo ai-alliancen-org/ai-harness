@@ -78,11 +78,11 @@
   "devDependencies": {
     "electron": "44.13.3",
     "electron-builder": "26.18.0",
-    "playwright": "1.65.1"
+    "playwright": "1.66.1"
   },
   "author": "AI Alliancen",
   "dependencies": {
-    "@anthropic-ai/sandbox-runtime": "0.0.83",
+    "@anthropic-ai/sandbox-runtime": "0.0.84",
     "@opencode-ai/plugin": "1.19.6",
     "electron-updater": "6.8.11",
     "pdfjs-dist": "6.5.438",
